@@ -459,3 +459,9 @@ max_client_conn = 200
 
 [remotes.production.storage.vector]
 enabled = false
+
+# Google sign-in. The client ID is public; the secret was entered in the
+# Supabase dashboard and is deliberately not in this file.
+[remotes.production.auth.external.google]
+enabled = true
+client_id = "your-google-client-id.apps.googleusercontent.com"
