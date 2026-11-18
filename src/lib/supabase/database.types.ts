@@ -666,11 +666,22 @@ isOneToOne: true
             "accept_invitation":
 { Args: { "p_invitation_id": string }; Returns: string
                            },
+"can_create_household":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "create_household":
 { Args: { "p_my_name": string,"p_name": string }; Returns: string
                            },
 "invite_member":
 { Args: { "p_display_name": string,"p_email": string,"p_household_id": string,"p_role"?: Database["public"]['Enums']["member_role"] }; Returns: string
+                           },
+"my_invitations":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "expires_at": string,"household_name": string,"id": string,"invited_as": string,"invited_by": string
+            }[]
+                           },
+"revoke_invitation":
+{ Args: { "p_invitation_id": string }; Returns: undefined
                            }
           }
           Enums: {

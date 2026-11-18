@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // e2e runs against the production build (`next start`), on an Android phone viewport.
 export default defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

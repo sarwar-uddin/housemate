@@ -5,7 +5,8 @@ electricity, groceries split by daily meal counts, contributions, settlements
 and monthly carry-forward of unpaid balances. Currency BDT, timezone
 Asia/Dhaka.
 
-Status: **Phase 1 (foundation).** Slice 1 (project setup) done.
+Status: **Phase 1 (foundation).** Slices 1–3 done: setup; schema, security
+and invite-only sign-up; sign-in, household creation and invitations.
 
 ## Develop
 
@@ -17,6 +18,11 @@ pnpm db:start            # local Supabase in Docker (first run downloads images)
 cp .env.example .env.local   # fill keys from `pnpm supabase status`
 pnpm dev                 # http://localhost:3000
 ```
+
+Try it: create an account as `creator@test.local` (allowed by `supabase/seed.sql`),
+set up a household, invite another `@test.local` address, then sign up as that
+address in a private window. Email + password sign-in only exists while
+`NEXT_PUBLIC_AUTH_TEST_PASSWORD=true`; production uses Google.
 
 | Command                          | What it does                                               |
 | -------------------------------- | ---------------------------------------------------------- |

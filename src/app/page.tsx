@@ -1,10 +1,24 @@
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { Loading, Page } from "@/components/page";
+import { getMembership } from "@/modules/households/queries";
+
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-2 px-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Housemate</h1>
-      <p className="text-muted-foreground">
-        Shared household bills, meals and balances. Setting up.
-      </p>
-    </main>
+    <Suspense
+      fallback={
+        <Page title="Housemate">
+          <Loading />
+        </Page>
+      }
+    >
+      <Route />
+    </Suspense>
   );
+}
+
+// The home screen arrives in slice 4; for now send people where they belong.
+async function Route(): Promise<never> {
+  const membership = await getMembership();
+  redirect(membership ? "/house" : "/welcome");
 }

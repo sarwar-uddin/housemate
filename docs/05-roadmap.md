@@ -15,7 +15,7 @@ Docs in this folder. Done 2026-11-18.
 2. ✓ **Schema and RLS** (2026-11-18, 125 pgTAP tests, invite-only sign-up): all migrations from the schema doc, triggers (period
    lock, allocation sums, append-only log, immutable confirmed payments),
    pgTAP isolation tests with two households.
-3. **Auth + household**: sign-in, create household, resident profiles,
+3. ✓ **Auth + household** (2026-11-19; test accounts locally, Google once its OAuth client exists): sign-in, create household, resident profiles,
    invite links, claim profile, roles.
 4. **App shell + PWA**: bottom nav, theme, manifest, service worker, install
    prompt, offline screen.
