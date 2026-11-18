@@ -1,7 +1,8 @@
 # Housemate — Database schema (PostgreSQL / Supabase)
 
-Status: **Phase 0 draft, awaiting review.** Final DDL is written in Phase 1 as
-migrations under `supabase/migrations/`. Money columns are `bigint` poisha;
+Status: **Built in Phase 1 slice 2.** The SQL in `supabase/migrations/` is the
+source of truth; this document explains it. Tests: `supabase/tests/` (pgTAP).
+Money columns are `bigint` poisha;
 dates that mean "a day in Dhaka" are `date`; moments are `timestamptz`.
 
 Every household-owned table has `household_id uuid not null` (FK → households)
@@ -38,8 +39,28 @@ Unique `(household_id, user_id)`, unique `(household_id, sort_order)`.
 Members are never deleted, only `left`, so history keeps its names.
 
 **invitations** — `id`, `household_id`, `member_id` (the placeholder to claim),
-`token_hash` (the raw token is only in the link), `expires_at`, `accepted_at`,
-`accepted_by`, `revoked_at`, `created_by`.
+`email` (the Google account invited, lower-case), `expires_at` (14 days),
+`accepted_at/by`, `revoked_at`, `created_by`. One pending invitation per email
+per household. Bound to the email, so no secret link token is needed.
+
+**app_creators** — `email`. The only people who may sign up without an
+invitation and create a household. Filled in by hand with SQL; clients can't
+read it.
+
+### Invite-only access (two independent walls)
+
+1. **No account without an invitation.** Supabase Auth calls
+   `private.hook_before_user_created` before creating any account; it returns
+   403 unless the email is in `app_creators` or has a pending, unexpired,
+   unrevoked invitation. A random Google account never gets a user row.
+2. **No data without membership.** Even a signed-in account (e.g. an invitation
+   revoked after sign-up) sees nothing: every policy requires active membership
+   of the row's household. Anonymous requests have no table privileges at all.
+
+Flow: admin calls `invite_member(household, name, email)` → creates a
+placeholder member + invitation → the person signs in with that Google account
+→ `accept_invitation(id)` links their account to the placeholder and adds them
+to open periods.
 
 ### Periods
 
@@ -49,8 +70,9 @@ any change to a record in the period; used for optimistic concurrency at
 finalize), `finalized_at/by`, `reopen_count`.
 Unique `(household_id, month)`.
 
-**period_members** — `period_id`, `member_id`, `active_from date`,
-`active_to date`. PK `(period_id, member_id)`. The participant snapshot.
+**period_members** — `period_id`, `member_id`, `weight` (1 each; the weight
+for equal splits). PK `(period_id, member_id)`. The participant snapshot, taken
+from active members when the period is created; admins can edit it.
 
 ### Expenses
 
@@ -105,11 +127,16 @@ before/after.
 ('contribution'|'settlement'|'fund_payout')`, `from_member_id` (null = fund),
 `to_member_id` (null = fund), `amount bigint > 0`, `paid_on date`, `method
 ('cash'|'bkash'|'nagad'|'bank'|'other')`, `reference`, `description`,
-`status ('pending'|'confirmed'|'rejected')`, `confirmed_by/at`,
-`rejection_reason`, `reversal_of_id` (a reversal is a new confirmed payment
-pointing at the original), `created_by`.
-Checks per kind (e.g. contribution ⇒ `to_member_id is null`). Confirmed rows
-are immutable (trigger).
+`status ('pending'|'confirmed'|'rejected')`, `decided_by/at`,
+`rejection_reason`, `reversal_of_id`, `created_by`.
+Checks per kind (e.g. contribution ⇒ `to_member_id is null`). Rules (trigger
+`private.payment_rules`): every payment starts pending; you can only record a
+payment you sent or received (the Manager/admin may record contributions and
+payouts); the recipient confirms (the Manager or an admin for contributions);
+deciding can't change anything else; a decided payment is frozen. A **reversal**
+is a new payment of the same amount in the opposite direction (contribution ⇄
+fund payout, A→B ⇄ B→A) pointing at a confirmed original, at most one per
+payment. No negative amounts anywhere.
 
 ### Deposits and the to-buy list
 
@@ -166,6 +193,19 @@ e.g. "Rahim corrected 17 Nov meals: 2 → 3"), `before jsonb`, `after jsonb`,
 `created_at`. Append-only: no update/delete for anyone, enforced by RLS and a
 trigger. Written inside the same transaction as the change it describes.
 
+## Rules the database enforces (triggers)
+
+| Rule                                                                                                                    | Where                                                        |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Records go in the period of their date; finalized periods reject inserts, edits, deletes; every change bumps `revision` | `private.guard_dated`, `guard_period_id`, `guard_allocation` |
+| Expense shares sum exactly to the amount (deferred to commit)                                                           | `private.check_expense_allocations`                          |
+| Rule shares: percentages total 10 000 bp, fixed shares total the expected amount                                        | `private.check_rule_shares`                                  |
+| Electricity ⇔ monthly equal split; meal pool only for pool categories                                                   | `private.expense_rules`                                      |
+| Voided expenses and decided payments are frozen                                                                         | `expense_rules`, `payment_rules`                             |
+| Starting balances fixed once a month is finalized                                                                       | `private.starting_balance_rules`                             |
+| At least one admin; the Manager must be an active member                                                                | `keep_an_admin`, `household_rules`                           |
+| Every change to a financial or membership table is logged, with before/after                                            | `private.audit`; the log is append-only (`forbid_change`)    |
+
 ## Row Level Security
 
 - Helper `is_member(hid uuid)` and `is_admin(hid uuid)`: `security definer`,
@@ -177,9 +217,11 @@ trigger. Written inside the same transaction as the change it describes.
   admin-only for recurring expenses, rules, categories, membership, period
   state. Payment confirmation: only the recipient (or fund keeper/admin for
   contributions).
-- **Locked periods**: a trigger on every period-scoped table rejects
-  insert/update when the period is `finalized`. This holds even if app code
-  has a bug.
+- **Column privileges** as a second layer: clients can't write `period_id`,
+  `created_by`, `decided_by`, the activity log or snapshots at all; members
+  can only update `personal`/`guests` on a meal entry, `read_at` on a
+  notification, etc.
+- **Locked periods**: enforced by triggers (above), even if app code has a bug.
 - Multi-step operations (create expense + allocations + log; finalize) run as
   `security invoker` Postgres functions called via RPC, so they are one
   transaction and still subject to RLS.

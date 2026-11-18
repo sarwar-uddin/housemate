@@ -10,9 +10,9 @@ Docs in this folder. Done 2026-11-18.
 
 ## Phase 1 — Foundation ← _we are here_
 
-1. **Scaffold**: Next.js + TS strict + Tailwind + shadcn/ui + Biome + Vitest +
+1. ✓ **Scaffold**: Next.js + TS strict + Tailwind + shadcn/ui + Biome + Vitest +
    Playwright; local Supabase in Docker; CI script `pnpm check`.
-2. **Schema and RLS**: all migrations from the schema doc, triggers (period
+2. ✓ **Schema and RLS** (2026-11-18, 125 pgTAP tests, invite-only sign-up): all migrations from the schema doc, triggers (period
    lock, allocation sums, append-only log, immutable confirmed payments),
    pgTAP isolation tests with two households.
 3. **Auth + household**: sign-in, create household, resident profiles,

@@ -94,7 +94,10 @@ Service worker written by hand (small; avoids a plugin dependency).
   no downloadable backups. Daily use avoids the pause; a weekly scheduled
   `pg_dump` (GitHub Action to a private repo, or a "download my data" export)
   covers backups.
-- **Sign-in is Google only** (decided), so no email service is needed.
+- **Sign-in is Google only** in production (decided), so no email service is
+  needed; disable the email provider in the hosted project. Locally the email
+  provider stays on so automated tests can sign in test accounts. Either way
+  the invite-only hook decides who may get an account.
   Supabase's built-in email sender is rate-limited and meant for testing, which
   rules out email links without one. Needs a Google Cloud OAuth client
   (free) set up in Phase 1.

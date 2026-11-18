@@ -1,0 +1,96 @@
+set client_min_messages = warning;
+-- Shared fixtures for the pgTAP tests. Each test file runs inside
+-- begin ... rollback, so everything here disappears afterwards.
+--
+--   Home One: Anis (admin, creator, Manager), Bina, Chandra
+--   Home Two: Xena (admin)
+--   stranger@nowhere.test: signed in, belongs to nothing
+--
+-- Switch who you are with `select tests.as('bina@one.test');` followed by
+-- `set local role authenticated;` (once). `select tests.as_postgres();` + `reset role;`
+-- goes back to the superuser.
+
+create extension if not exists pgtap with schema extensions;
+create schema tests;
+
+create function tests.new_user(p_email text) returns uuid
+language plpgsql as $$
+declare
+  uid uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at,
+                          raw_user_meta_data, created_at, updated_at)
+  values (uid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+          p_email, now(), jsonb_build_object('full_name', initcap(split_part(p_email, '@', 1))),
+          now(), now());
+  return uid;
+end $$;
+
+create function tests.as(p_email text) returns void
+language plpgsql security definer as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', (select id from auth.users where email = p_email),
+    'role', 'authenticated', 'email', p_email)::text, true);
+end $$;
+
+create function tests.as_postgres() returns void
+language sql security definer as $$
+  select set_config('request.jwt.claims', '', true);
+$$;
+
+create function tests.uid(p_email text) returns uuid
+language sql stable security definer as $$
+  select id from auth.users where email = p_email
+$$;
+
+create function tests.member(p_email text) returns uuid
+language sql stable security definer as $$
+  select m.id from public.household_members m
+  join auth.users u on u.id = m.user_id where u.email = p_email
+$$;
+
+create function tests.h(p_name text) returns uuid
+language sql stable security definer as $$
+  select id from public.households where name = p_name
+$$;
+
+create function tests.category(p_household text, p_name text) returns uuid
+language sql stable security definer as $$
+  select c.id from public.expense_categories c
+  join public.households h on h.id = c.household_id
+  where h.name = p_household and c.name = p_name
+$$;
+
+grant usage on schema tests to authenticated, anon;
+grant execute on all functions in schema tests to authenticated, anon;
+
+-- Build the two households through the real RPCs.
+do $$
+declare
+  h1 uuid;
+  h2 uuid;
+  inv uuid;
+begin
+  insert into public.app_creators (email) values ('anis@one.test'), ('xena@two.test');
+
+  perform tests.new_user('anis@one.test');
+  perform tests.as('anis@one.test');
+  h1 := public.create_household('Home One', 'Anis');
+  inv := public.invite_member(h1, 'Bina', 'bina@one.test');
+  perform tests.new_user('bina@one.test');
+  perform tests.as('bina@one.test');
+  perform public.accept_invitation(inv);
+  perform tests.as('anis@one.test');
+  inv := public.invite_member(h1, 'Chandra', 'chandra@one.test');
+  perform tests.new_user('chandra@one.test');
+  perform tests.as('chandra@one.test');
+  perform public.accept_invitation(inv);
+
+  perform tests.new_user('xena@two.test');
+  perform tests.as('xena@two.test');
+  h2 := public.create_household('Home Two', 'Xena');
+
+  perform tests.new_user('stranger@nowhere.test');
+  perform tests.as_postgres();
+end $$;
