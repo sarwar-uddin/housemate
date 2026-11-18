@@ -44,7 +44,7 @@ Docs in this folder. Done 2026-11-18.
 
 13. ✓ **Dashboard** and **activity log** screens (2026-11-19).
 14. ✓ **In-app notifications** + preferences (2026-11-19).
-15. **Web Push**: VAPID keys, subscriptions, daily reminder job, honest status.
+15. ✓ **Web Push** (2026-11-19): VAPID keys, subscriptions, daily reminder job, honest status.
     15b. **To-buy list**: items, assign, reminders, mark bought → expense.
 
 ## Phase 5 — Quality and deployment

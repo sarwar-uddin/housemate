@@ -7,6 +7,7 @@ import { parseTaka } from "@/domain/money";
 import { friendlyError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/modules/auth/session";
+import { kickPush } from "@/modules/push/kick";
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -61,6 +62,7 @@ export async function recordPayment(input: unknown): Promise<Result> {
   });
   if (error) return { ok: false, error: friendlyError(error) };
   refresh();
+  kickPush();
   return { ok: true };
 }
 
@@ -85,6 +87,7 @@ export async function decidePayment(
   });
   if (error) return { error: friendlyError(error) };
   refresh();
+  kickPush();
   return {};
 }
 
@@ -108,6 +111,7 @@ export async function reversePayment(
     return { error: friendlyError(error) };
   }
   refresh();
+  kickPush();
   return {};
 }
 

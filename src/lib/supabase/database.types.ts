@@ -713,6 +713,9 @@ isOneToOne: true
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
                            },
+"run_daily_reminders":
+{ Args: { "p_today"?: string }; Returns: number
+                           },
 "save_bill":
 { Args: { "p_active": boolean,"p_bill_id": string,"p_category_id": string,"p_due_day": number,"p_effective_from": string,"p_expected": number,"p_household_id": string,"p_method": Database["public"]['Enums']["allocation_method"],"p_name": string,"p_notes"?: string,"p_shares": Json }; Returns: string
                            },

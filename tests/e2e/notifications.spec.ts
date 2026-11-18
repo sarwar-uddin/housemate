@@ -76,4 +76,53 @@ test.describe
         bina.getByRole("link", { name: "Notifications", exact: true }),
       ).toBeVisible();
     });
+
+    test("the daily job and the push sender only run with the secret", async ({
+      request,
+    }) => {
+      expect((await request.get("/api/cron/daily")).status()).toBe(401);
+      expect((await request.post("/api/push/dispatch")).status()).toBe(401);
+      expect(
+        (
+          await request.get("/api/cron/daily", {
+            headers: { authorization: "Bearer wrong" },
+          })
+        ).status(),
+      ).toBe(401);
+      const ok = await request.get("/api/cron/daily", {
+        headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
+      });
+      expect(ok.status()).toBe(200);
+      expect(await ok.json()).toMatchObject({
+        remindersCreated: expect.any(Number),
+      });
+    });
+
+    test("phone notifications: an honest answer either way", async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        ...test.info().project.use,
+        permissions: ["notifications"],
+      });
+      const page = await context.newPage();
+      // reuse Bina's session cookies
+      await context.addCookies(await bina.context().cookies());
+      await page.goto("/notifications");
+      const card = page.getByRole("region", {
+        name: "Notifications on this phone",
+      });
+      await expect(card).toBeVisible();
+      const turnOn = card.getByRole("button", {
+        name: "Turn on for this phone",
+      });
+      if (await turnOn.isVisible()) {
+        await turnOn.click();
+        // a test browser may have no push service: then it must say so, not break
+        await expect(
+          card.getByText("On for this phone.").or(card.getByRole("alert")),
+        ).toBeVisible({ timeout: 15_000 });
+      }
+      await context.close();
+    });
   });

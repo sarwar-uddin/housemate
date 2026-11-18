@@ -203,6 +203,8 @@ describe("properties, over 5 000 random splits", () => {
   it("parts always add up, stay within one poisha of the exact share, and don't depend on input order", () => {
     const random = rng(20261119);
     const int = (max: number) => Math.floor(random() * (max + 1));
+    // collect problems and assert once: thousands of expect() calls are slow
+    const problems: string[] = [];
 
     for (let run = 0; run < 5000; run++) {
       const people = 1 + int(7);
@@ -217,26 +219,24 @@ describe("properties, over 5 000 random splits", () => {
       const total = shares.reduce((t, s) => t + s.weight, 0);
       const result = allocate(amount, shares);
 
-      expect(sumOf(result), `run ${run}: parts add up`).toBe(amount);
+      if (sumOf(result) !== amount)
+        problems.push(`run ${run}: parts don't add up`);
       for (const s of shares) {
         const exact = (amount * s.weight) / total;
         const got = result.get(s.key) as number;
-        expect(got, `run ${run}: ${s.key}`).toBeGreaterThanOrEqual(
-          Math.floor(exact),
-        );
-        expect(got, `run ${run}: ${s.key}`).toBeLessThanOrEqual(
-          Math.ceil(exact),
-        );
+        if (got < Math.floor(exact) || got > Math.ceil(exact)) {
+          problems.push(`run ${run}: ${s.key} got ${got}, exact ${exact}`);
+        }
       }
       const shuffled = [...shares].sort(() => random() - 0.5);
       const again = allocate(amount, shuffled);
       for (const s of shares) {
-        expect(again.get(s.key), `run ${run}: order-independent`).toBe(
-          result.get(s.key),
-        );
+        if (again.get(s.key) !== result.get(s.key))
+          problems.push(`run ${run}: order-dependent`);
       }
     }
-  });
+    expect(problems).toEqual([]);
+  }, 30_000);
 });
 
 function sumOf(m: Map<string, number>) {

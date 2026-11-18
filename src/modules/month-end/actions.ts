@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadHistory } from "@/modules/accounting/queries";
 import { getCurrentUser } from "@/modules/auth/session";
 import { householdStartedOn } from "@/modules/meals/queries";
+import { kickPush } from "@/modules/push/kick";
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -42,6 +43,7 @@ export async function setReview(
   });
   if (error) return { ok: false, error: friendlyError(error) };
   refresh();
+  kickPush();
   return { ok: true };
 }
 
@@ -142,6 +144,7 @@ export async function finalizeMonth(
   });
   if (error) return { ok: false, error: friendlyError(error) };
   refresh();
+  kickPush();
   return { ok: true };
 }
 
@@ -167,6 +170,7 @@ export async function reopenMonth(
   });
   if (error) return { ok: false, error: friendlyError(error) };
   refresh();
+  kickPush();
   return { ok: true };
 }
 

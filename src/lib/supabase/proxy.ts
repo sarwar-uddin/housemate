@@ -3,7 +3,14 @@ import { type NextRequest, NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import type { Database } from "./database.types";
 
-const PUBLIC_PATHS = ["/sign-in", "/auth/", "/offline"];
+// /api/cron and /api/push check their own secret; /api/meals checks the session itself.
+const PUBLIC_PATHS = [
+  "/sign-in",
+  "/auth/",
+  "/offline",
+  "/api/cron/",
+  "/api/push/",
+];
 
 /** Refreshes the session cookie and keeps signed-out visitors on /sign-in. */
 export async function updateSession(request: NextRequest) {

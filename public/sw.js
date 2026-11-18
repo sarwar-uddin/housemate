@@ -6,7 +6,7 @@
 // What it never caches: pages, data, server actions, anything from Supabase.
 // Household money data must always be fresh, and must not linger on a phone.
 
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `housemate-shell-${VERSION}`;
 const STATIC = `housemate-static-${VERSION}`;
 const SHELL_URLS = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png"];
@@ -87,4 +87,45 @@ self.addEventListener("fetch", (event) => {
     );
   }
   // Everything else goes straight to the network, untouched.
+});
+
+// ── Phone notifications (Web Push) ─────────────────────────────────────────
+self.addEventListener("push", (event) => {
+  let data = { title: "Housemate", body: "", href: "/", tag: undefined };
+  try {
+    data = { ...data, ...event.data.json() };
+  } catch {
+    // not JSON: show a plain notification
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: data.tag,
+      data: { href: data.href },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const href = event.notification.data?.href ?? "/";
+  const url = new URL(href.startsWith("/") ? href : "/", self.location.origin)
+    .href;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      for (const client of windows) {
+        if (new URL(client.url).origin === self.location.origin) {
+          await client.focus();
+          return client.navigate(url);
+        }
+      }
+      return self.clients.openWindow(url);
+    })(),
+  );
 });

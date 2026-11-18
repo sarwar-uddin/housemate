@@ -1,6 +1,9 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 // e2e runs against the production build (`next start`), on an Android phone viewport.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+
 export default defineConfig({
   testDir: "tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",

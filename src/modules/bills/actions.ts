@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/modules/auth/session";
 import { getExpenseFormData } from "@/modules/expenses/queries";
 import { parsePercent } from "@/modules/expenses/shares";
+import { kickPush } from "@/modules/push/kick";
 import { getBill } from "./queries";
 import { billSchema, recordSchema, resplitSchema } from "./schemas";
 
@@ -164,6 +165,7 @@ export async function recordBill(input: unknown): Promise<Result> {
   }
   revalidatePath("/expenses/bills");
   revalidatePath("/expenses");
+  kickPush();
   return { ok: true };
 }
 

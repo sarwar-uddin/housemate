@@ -11,6 +11,7 @@ import {
   NOTIFICATION_TYPES,
   type NotificationType,
 } from "@/modules/notifications/types";
+import { PhonePush } from "@/modules/push/components/phone-push";
 
 export default function NotificationsPage() {
   return (
@@ -102,10 +103,10 @@ async function Notifications() {
           ))}
         </div>
         <p className="text-sm text-muted-foreground">
-          These appear inside Housemate. Notifications on your phone while the
-          app is closed are set up separately.
+          These always appear inside Housemate.
         </p>
       </section>
+      <PhonePush publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />
     </>
   );
 }

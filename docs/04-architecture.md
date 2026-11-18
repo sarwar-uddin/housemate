@@ -53,10 +53,18 @@ free tiers that fit three people.
    when the server confirms. Anything left over is re-sent when the meal screen
    next opens. Saves set absolute numbers, so a re-send is harmless. The
    endpoint only accepts same-origin requests.
-6. **Push is honest.** In-app notifications are rows in `notifications`.
-   Browser push (VAPID Web Push) is a second, optional channel. We record
-   whether the push service _accepted_ the message, never claim it was seen.
-   Without permission or support, the app falls back to in-app + a badge.
+6. **Push is honest.** In-app notifications are rows in `notifications`,
+   written by database triggers in the same transaction as the change (payment
+   to confirm, payment decided, month review / closed, bill needs splitting)
+   and by `run_daily_reminders()` (deposit due, yesterday's meals not recorded,
+   bill due; at most once per person/subject/day). A row is `queued` for the
+   phone when the person has a subscription and hasn't turned the type off.
+   The sender (`src/modules/push`, service role, VAPID Web Push via `web-push`)
+   runs right after any action that may notify (Next.js `after()`) and from the
+   daily job (`/api/cron/daily`, Vercel Cron at 03:00 UTC = 09:00 Dhaka,
+   `Authorization: Bearer $CRON_SECRET`). It records `accepted` (the push
+   service took it) or `failed`, disables subscriptions the push service says
+   are gone (404/410), and never claims a notification was seen.
 
 ## Source layout (planned)
 
