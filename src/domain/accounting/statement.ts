@@ -491,6 +491,9 @@ export function computeStatement(
     },
     unpaidBills,
     setAside: [...setAside],
+    setAsideAmount: sum(
+      live.filter((e) => setAside.has(e.id)).map((e) => e.amount),
+    ),
   };
   return { ok: true, statement, issues };
 }

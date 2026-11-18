@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { InstallButton } from "@/components/install-button";
 import { Loading, Page } from "@/components/page";
@@ -113,6 +114,16 @@ async function House() {
           </p>
         </section>
       )}
+
+      <Link
+        href="/activity"
+        className="flex h-11 items-center justify-between rounded-lg border px-4 text-base"
+      >
+        <span>Activity</span>
+        <span className="text-sm text-muted-foreground">
+          everything that changed
+        </span>
+      </Link>
 
       <section className="flex flex-col gap-3" aria-labelledby="app-settings">
         <h2 id="app-settings" className="font-medium">

@@ -320,7 +320,7 @@ async function Money() {
           <div>
             <dt className="text-muted-foreground">Spent</dt>
             <dd className="text-lg font-semibold tabular-nums">
-              {formatTaka(s.totals.expenses)}
+              {formatTaka(s.totals.expenses + s.setAsideAmount)}
             </dd>
           </div>
           <div>

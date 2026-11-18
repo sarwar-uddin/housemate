@@ -458,6 +458,7 @@ begin
       using errcode = 'insufficient_privilege';
   end if;
 
+  perform set_config('housemate.summary', format('%s set up %s', btrim(p_my_name), btrim(p_name)), true);
   insert into public.households (name, created_by) values (btrim(p_name), uid)
     returning id into hid;
   insert into public.household_members
@@ -465,6 +466,7 @@ begin
   values (hid, uid, btrim(p_my_name), 'admin', 'active', private.today_dhaka(), 0)
     returning id into mid;
   update public.households set fund_keeper_member_id = mid where id = hid;
+  perform set_config('housemate.summary', '', true);
 
   insert into public.expense_categories (household_id, name, kind, in_meal_pool, sort_order)
   values
@@ -495,6 +497,8 @@ begin
   if not private.is_admin(p_household_id) then
     raise exception 'Only an admin can invite people' using errcode = 'insufficient_privilege';
   end if;
+  perform set_config('housemate.summary', format('%s invited %s',
+    private.member_name(private.my_member_id(p_household_id)), btrim(p_display_name)), true);
   insert into public.household_members (household_id, display_name, role, status, sort_order)
   values (
     p_household_id, btrim(p_display_name), p_role, 'invited',
@@ -504,6 +508,7 @@ begin
   insert into public.invitations (household_id, member_id, email)
   values (p_household_id, mid, lower(btrim(p_email)))
   returning id into iid;
+  perform set_config('housemate.summary', '', true);
   return iid;
 end $$;
 
@@ -524,6 +529,7 @@ begin
     raise exception 'You are already in this household' using errcode = 'unique_violation';
   end if;
 
+  perform set_config('housemate.summary', format('%s joined', private.member_name(inv.member_id)), true);
   update public.household_members
     set user_id = (select auth.uid()), status = 'active', joined_on = private.today_dhaka()
     where id = inv.member_id and status = 'invited';
@@ -532,6 +538,7 @@ begin
   end if;
   update public.invitations set accepted_at = now(), accepted_by = (select auth.uid())
     where id = inv.id;
+  perform set_config('housemate.summary', '', true);
 
   -- join any period that is still open
   insert into public.period_members (period_id, household_id, member_id)

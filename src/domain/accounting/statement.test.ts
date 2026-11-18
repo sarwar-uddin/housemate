@@ -244,6 +244,7 @@ describe("meals", () => {
       "warning:ZERO_MEAL_UNITS",
     ]);
     expect(statement.setAside).toHaveLength(1);
+    expect(statement.setAsideAmount).toBe(tk(500));
     expect(line(statement.lines, "A").paidExpenses).toBe(0); // credit set aside with the cost
     expect(statement.lines.map((l) => l.closing)).toEqual([tk(-50), tk(50)]);
   });

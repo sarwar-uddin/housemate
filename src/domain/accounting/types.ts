@@ -177,6 +177,8 @@ export type PeriodStatement = {
   unpaidBills: number;
   /** Expense ids left out of a provisional statement, with the reason in `issues`. */
   setAside: string[];
+  /** Their total: spent, but not shared out yet. */
+  setAsideAmount: number;
 };
 
 export type StatementResult =

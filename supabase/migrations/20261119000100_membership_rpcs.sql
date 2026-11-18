@@ -37,9 +37,12 @@ begin
   if inv.accepted_at is not null or inv.revoked_at is not null then
     raise exception 'This invitation is no longer pending' using errcode = 'check_violation';
   end if;
+  perform set_config('housemate.summary', format('%s cancelled the invitation for %s',
+    private.member_name(private.my_member_id(inv.household_id)), private.member_name(inv.member_id)), true);
   update public.invitations set revoked_at = now() where id = inv.id;
   update public.household_members set status = 'left', left_on = private.today_dhaka()
     where id = inv.member_id and status = 'invited';
+  perform set_config('housemate.summary', '', true);
 end $$;
 
 -- The Manager can't leave or be removed until someone else is Manager.
