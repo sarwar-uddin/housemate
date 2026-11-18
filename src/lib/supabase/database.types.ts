@@ -666,6 +666,12 @@ isOneToOne: true
             "accept_invitation":
 { Args: { "p_invitation_id": string }; Returns: string
                            },
+"add_shopping_item":
+{ Args: { "p_assigned_to"?: string,"p_household_id": string,"p_name": string,"p_note"?: string,"p_quantity"?: string }; Returns: string
+                           },
+"assign_shopping_item":
+{ Args: { "p_assigned_to": string,"p_item_id": string }; Returns: undefined
+                           },
 "can_create_household":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -690,6 +696,9 @@ isOneToOne: true
 "invite_member":
 { Args: { "p_display_name": string,"p_email": string,"p_household_id": string,"p_role"?: Database["public"]['Enums']["member_role"] }; Returns: string
                            },
+"mark_shopping_bought":
+{ Args: { "p_expense_id"?: string,"p_household_id": string,"p_item_ids": (string)[] }; Returns: undefined
+                           },
 "my_invitations":
 { Args: Record<PropertyKey, never>; Returns: {
               "expires_at": string,"household_name": string,"id": string,"invited_as": string,"invited_by": string
@@ -700,6 +709,9 @@ isOneToOne: true
                            },
 "record_payment":
 { Args: { "p_amount": number,"p_description"?: string,"p_from"?: string,"p_household_id": string,"p_kind": Database["public"]['Enums']["payment_kind"],"p_method": Database["public"]['Enums']["payment_method"],"p_paid_on": string,"p_reference"?: string,"p_to"?: string }; Returns: string
+                           },
+"remove_shopping_item":
+{ Args: { "p_item_id": string }; Returns: undefined
                            },
 "reopen_period":
 { Args: { "p_household_id": string,"p_month": string,"p_reason": string }; Returns: undefined

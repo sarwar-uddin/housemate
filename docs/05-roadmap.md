@@ -45,9 +45,9 @@ Docs in this folder. Done 2026-11-18.
 13. ✓ **Dashboard** and **activity log** screens (2026-11-19).
 14. ✓ **In-app notifications** + preferences (2026-11-19).
 15. ✓ **Web Push** (2026-11-19): VAPID keys, subscriptions, daily reminder job, honest status.
-    15b. **To-buy list**: items, assign, reminders, mark bought → expense.
+    15b. ✓ **To-buy list** (2026-11-19): items, assign, reminders, mark bought → expense.
 
-## Phase 5 — Quality and deployment
+## Phase 5 — Quality and deployment ← *we are here*
 
 16. Full e2e run on mobile viewport, accessibility pass, Lighthouse PWA.
 17. Deploy (Vercel + Supabase), backups, a short how-to for residents.

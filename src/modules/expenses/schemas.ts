@@ -33,6 +33,8 @@ export const expenseSchema = z.object({
   split,
   reference: z.string().trim().max(100).default(""),
   notes: z.string().trim().max(500).default(""),
+  /** to-buy list items this purchase covers (marked bought and linked) */
+  shoppingItemIds: z.array(z.uuid()).max(50).default([]),
 });
 
 export type ExpenseFormValues = z.input<typeof expenseSchema>;

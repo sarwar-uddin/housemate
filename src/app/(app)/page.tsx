@@ -2,6 +2,7 @@ import {
   CalendarCheck,
   HandCoins,
   ReceiptText,
+  ShoppingCart,
   Utensils,
   Wallet,
 } from "lucide-react";
@@ -31,6 +32,7 @@ import {
   getPayments,
   getWaitingForMe,
 } from "@/modules/payments/queries";
+import { getShopping } from "@/modules/shopping/queries";
 
 export default function HomePage() {
   return (
@@ -84,6 +86,7 @@ async function Home() {
     recorded,
     mealDay,
     activity,
+    shopping,
   ] = await Promise.all([
     loadHistory(me.householdId, month),
     getDepositTargets(me.householdId, month),
@@ -93,6 +96,7 @@ async function Home() {
     getBillInstances(me.householdId, month),
     getMealDay(me.householdId, today),
     getActivity(me.householdId, { limit: 5 }),
+    getShopping(me.householdId),
   ]);
 
   const current = history.at(-1);
@@ -171,6 +175,19 @@ async function Home() {
         · not recorded yet
       </Attention>
     )),
+    shopping.open.some((i) => i.assignedTo === me.memberId) && (
+      <Attention
+        key="shopping"
+        href="/shopping"
+        icon={<ShoppingCart className="size-5" />}
+      >
+        To buy for the house:{" "}
+        {shopping.open
+          .filter((i) => i.assignedTo === me.memberId)
+          .map((i) => i.name)
+          .join(", ")}
+      </Attention>
+    ),
     toClose && (
       <Attention
         key="close"

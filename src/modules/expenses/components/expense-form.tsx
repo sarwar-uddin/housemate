@@ -55,6 +55,7 @@ export function ExpenseForm({
   today,
   initial,
   expenseId,
+  shoppingItemIds = [],
 }: {
   householdId: string;
   categories: Category[];
@@ -65,6 +66,8 @@ export function ExpenseForm({
   initial: ExpenseFormInitial;
   /** set when editing */
   expenseId?: string;
+  /** to-buy list items this purchase covers */
+  shoppingItemIds?: string[];
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -131,6 +134,7 @@ export function ExpenseForm({
       split,
       reference: v.reference,
       notes: v.notes,
+      shoppingItemIds,
     };
     startTransition(async () => {
       const result = expenseId

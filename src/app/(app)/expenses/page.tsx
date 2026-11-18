@@ -94,6 +94,13 @@ async function Expenses({
       </section>
 
       <Link
+        href="/shopping"
+        className="flex h-11 items-center justify-between rounded-lg border px-4 text-base"
+      >
+        <span>To-buy list</span>
+        <span className="text-sm text-muted-foreground">what needs buying</span>
+      </Link>
+      <Link
         href="/expenses/bills"
         className="flex h-11 items-center justify-between rounded-lg border px-4 text-base"
       >

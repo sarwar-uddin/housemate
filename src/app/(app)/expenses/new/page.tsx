@@ -4,19 +4,29 @@ import { todayInDhaka } from "@/domain/dates";
 import { ExpenseForm } from "@/modules/expenses/components/expense-form";
 import { getExpenseFormData } from "@/modules/expenses/queries";
 import { requireMembership } from "@/modules/households/queries";
+import { getItemsByIds } from "@/modules/shopping/queries";
 
-export default function NewExpensePage() {
+export default function NewExpensePage({
+  searchParams,
+}: PageProps<"/expenses/new">) {
   return (
     <Page title="Add expense">
       <Suspense fallback={<Loading />}>
-        <NewExpense />
+        <NewExpense searchParams={searchParams} />
       </Suspense>
     </Page>
   );
 }
 
-async function NewExpense() {
-  const me = await requireMembership();
+async function NewExpense({
+  searchParams,
+}: Pick<PageProps<"/expenses/new">, "searchParams">) {
+  const [me, params] = await Promise.all([requireMembership(), searchParams]);
+  const ids =
+    typeof params.items === "string"
+      ? params.items.split(",").filter((x) => /^[0-9a-f-]{36}$/i.test(x))
+      : [];
+  const items = await getItemsByIds(me.householdId, ids);
   const data = await getExpenseFormData(me.householdId);
   const today = todayInDhaka();
   const groceries = data.categories.find((c) => c.inMealPool);
@@ -28,10 +38,14 @@ async function NewExpense() {
       usesFund={data.usesFund}
       managerName={data.managerName}
       today={today}
+      shoppingItemIds={items.map((i) => i.id)}
       initial={{
         kind: "groceries",
         categoryId: groceries?.id ?? "",
-        description: "",
+        description: items
+          .map((i) => (i.quantity ? `${i.name} (${i.quantity})` : i.name))
+          .join(", ")
+          .slice(0, 200),
         amount: "",
         date: today,
         payer: data.usesFund ? "fund" : me.memberId,

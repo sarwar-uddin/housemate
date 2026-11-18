@@ -37,6 +37,7 @@ type Prepared =
       };
       householdId: string;
       month: string;
+      shoppingItemIds: string[];
     };
 
 /**
@@ -93,6 +94,7 @@ async function prepare(input: unknown): Promise<Prepared> {
     ok: true,
     householdId: v.householdId,
     month: v.date.slice(0, 7),
+    shoppingItemIds: v.shoppingItemIds,
     args: {
       p_category_id: category.id,
       p_description:
@@ -123,6 +125,14 @@ export async function createExpense(input: unknown): Promise<ExpenseResult> {
     ...prepared.args,
   });
   if (error) return { ok: false, error: friendlyError(error) };
+  if (prepared.shoppingItemIds.length > 0) {
+    await supabase.rpc("mark_shopping_bought", {
+      p_household_id: prepared.householdId,
+      p_item_ids: prepared.shoppingItemIds,
+      p_expense_id: data,
+    });
+    revalidatePath("/shopping");
+  }
   revalidatePath("/expenses");
   return { ok: true, id: data, month: prepared.month };
 }
