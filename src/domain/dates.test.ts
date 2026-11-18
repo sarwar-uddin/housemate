@@ -4,6 +4,7 @@ import {
   addMonths,
   dayLabel,
   daysInMonth,
+  dhakaDateTime,
   isValidDate,
   monthLabel,
   monthOf,
@@ -50,5 +51,12 @@ describe("calendar helpers", () => {
     // 19:30 UTC on the 18th is 01:30 on the 19th in Dhaka
     expect(todayInDhaka(new Date("2026-11-18T19:30:00Z"))).toBe("2026-11-19");
     expect(todayInDhaka(new Date("2026-11-18T17:59:59Z"))).toBe("2026-11-18");
+  });
+});
+
+describe("dhakaDateTime", () => {
+  it("shows a timestamp in Dhaka time", () => {
+    expect(dhakaDateTime("2026-11-18T15:40:00Z")).toBe("18 Nov, 21:40");
+    expect(dhakaDateTime("2026-11-18T19:05:00Z")).toBe("19 Nov, 01:05");
   });
 });

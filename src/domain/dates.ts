@@ -108,3 +108,11 @@ export function todayInDhaka(now: Date = new Date()): string {
   // Bangladesh is UTC+6 all year (no daylight saving).
   return fromUtc(now.getTime() + 6 * 60 * 60 * 1000);
 }
+
+/** "18 Nov, 21:40" in Dhaka time, from a timestamp. */
+export function dhakaDateTime(iso: string): string {
+  const shifted = new Date(
+    new Date(iso).getTime() + 6 * 60 * 60 * 1000,
+  ).toISOString();
+  return `${Number(shifted.slice(8, 10))} ${MONTHS[Number(shifted.slice(5, 7)) - 1]}, ${shifted.slice(11, 16)}`;
+}

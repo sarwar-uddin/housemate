@@ -1,4 +1,5 @@
-import { BottomNav } from "@/components/bottom-nav";
+import { Suspense } from "react";
+import { BottomNav, BottomNavPlaceholder } from "@/components/bottom-nav";
 
 // Every signed-in screen: content above, the five tabs pinned below.
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -7,7 +8,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <div className="flex flex-1 flex-col pb-[var(--nav-height)]">
         {children}
       </div>
-      <BottomNav />
+      <Suspense fallback={<BottomNavPlaceholder />}>
+        <BottomNav />
+      </Suspense>
     </>
   );
 }

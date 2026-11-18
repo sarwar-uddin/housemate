@@ -26,7 +26,7 @@ Docs in this folder. Done 2026-11-18.
    statement, invariants — fully unit-tested, including the worked example,
    before any UI uses it.
 6. ✓ **Meals** (2026-11-19): counter screen, calendar, missing-day states, logged edits.
-7. **Expenses**: groceries/other with split methods; electricity recharges.
+7. ✓ **Expenses** (2026-11-19; rent and other recurring bills come in slice 8): groceries/other with split methods; electricity recharges.
 8. **Recurring bills**: rules with history, monthly instances, actual amount,
    needs-allocation flag.
 9. **Live month view**: provisional statement from the engine, with the

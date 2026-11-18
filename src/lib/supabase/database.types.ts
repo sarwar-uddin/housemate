@@ -672,6 +672,9 @@ isOneToOne: true
 "clear_meal_entry":
 { Args: { "p_date": string,"p_member_id": string }; Returns: undefined
                            },
+"create_expense":
+{ Args: { "p_amount": number,"p_category_id": string,"p_description": string,"p_expense_date": string,"p_household_id": string,"p_method": Database["public"]['Enums']["allocation_method"],"p_notes"?: string,"p_paid_by"?: string,"p_payer_type": Database["public"]['Enums']["payer_type"],"p_reference"?: string,"p_shares": Json }; Returns: string
+                           },
 "create_household":
 { Args: { "p_my_name": string,"p_name": string }; Returns: string
                            },
@@ -688,6 +691,12 @@ isOneToOne: true
                            },
 "set_meal_entry":
 { Args: { "p_date": string,"p_guests": number,"p_household_id": string,"p_member_id": string,"p_personal": number }; Returns: undefined
+                           },
+"update_expense":
+{ Args: { "p_amount": number,"p_category_id": string,"p_description": string,"p_expense_date": string,"p_expense_id": string,"p_method": Database["public"]['Enums']["allocation_method"],"p_notes"?: string,"p_paid_by"?: string,"p_payer_type": Database["public"]['Enums']["payer_type"],"p_reference"?: string,"p_shares": Json }; Returns: undefined
+                           },
+"void_expense":
+{ Args: { "p_expense_id": string,"p_reason": string }; Returns: undefined
                            }
           }
           Enums: {

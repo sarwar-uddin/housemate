@@ -14,7 +14,19 @@ const TABS = [
 ] as const;
 
 export function BottomNav() {
-  const pathname = usePathname();
+  return <Tabs pathname={usePathname()} />;
+}
+
+/**
+ * Same bar with no tab highlighted. Shown while the address isn't known yet
+ * (pages like /expenses/[id] can't know it ahead of time), so the bar never
+ * disappears or jumps.
+ */
+export function BottomNavPlaceholder() {
+  return <Tabs pathname={null} />;
+}
+
+function Tabs({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Main"
@@ -23,7 +35,8 @@ export function BottomNav() {
       <ul className="mx-auto grid h-16 max-w-md grid-cols-5">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active =
-            href === "/" ? pathname === "/" : pathname.startsWith(href);
+            pathname !== null &&
+            (href === "/" ? pathname === "/" : pathname.startsWith(href));
           return (
             <li key={href}>
               <Link
