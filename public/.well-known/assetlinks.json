@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.housemate.android",
+      "sha256_cert_fingerprints": [
+        "59:FA:B9:95:8A:EF:89:39:55:DD:DD:32:9E:2C:E7:C1:33:0E:AF:54:EC:9C:87:52:02:B1:F7:3B:01:4B:0E:74"
+      ]
+    }
+  }
+]

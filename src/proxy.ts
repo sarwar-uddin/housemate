@@ -6,8 +6,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except static files and images.
+  // Everything except static files, images and /.well-known (Android's
+  // assetlinks.json must be served directly, not redirected to sign-in).
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico|webmanifest|js)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|\\.well-known/|.*\\.(?:svg|png|jpg|jpeg|webp|ico|webmanifest|js)$).*)",
   ],
 };
