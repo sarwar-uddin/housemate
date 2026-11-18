@@ -17,7 +17,8 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm db:test && pnpm build && pnpm e2e",
-    "db:types": "supabase gen types typescript --schema public > src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --schema public > src/lib/supabase/database.types.ts",
+    "icons": "node scripts/make-icons.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -20,7 +20,7 @@ export default function WelcomePage({ searchParams }: PageProps<"/welcome">) {
 async function Welcome({
   searchParams,
 }: Pick<PageProps<"/welcome">, "searchParams">) {
-  if (await getMembership()) redirect("/house");
+  if (await getMembership()) redirect("/");
   const [{ email, invitations, canCreate }, { error }] = await Promise.all([
     getWelcomeState(),
     searchParams,

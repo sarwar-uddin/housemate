@@ -17,10 +17,10 @@ Docs in this folder. Done 2026-11-18.
    pgTAP isolation tests with two households.
 3. ✓ **Auth + household** (2026-11-19; test accounts locally, Google once its OAuth client exists): sign-in, create household, resident profiles,
    invite links, claim profile, roles.
-4. **App shell + PWA**: bottom nav, theme, manifest, service worker, install
+4. ✓ **App shell + PWA** (2026-11-19): bottom nav, theme, manifest, service worker, install
    prompt, offline screen.
 
-## Phase 2 — Accounting core
+## Phase 2 — Accounting core ← _next_
 
 5. **Domain engine first**: `money`, `allocate`, meal pool, electricity,
    statement, invariants — fully unit-tested, including the worked example,

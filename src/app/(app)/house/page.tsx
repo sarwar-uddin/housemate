@@ -1,14 +1,15 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { InstallButton } from "@/components/install-button";
 import { Loading, Page } from "@/components/page";
 import { SignOutButton } from "@/components/sign-out-button";
+import { ThemeControl } from "@/components/theme-control";
 import { Button } from "@/components/ui/button";
 import { revokeInvitation } from "@/modules/households/actions";
 import { InviteForm } from "@/modules/households/components/invite-form";
 import { MemberActions } from "@/modules/households/components/member-actions";
 import {
   getHouseholdPeople,
-  getMembership,
+  requireMembership,
 } from "@/modules/households/queries";
 
 export default function HousePage() {
@@ -30,8 +31,7 @@ function Badge({ children }: { children: React.ReactNode }) {
 }
 
 async function House() {
-  const me = await getMembership();
-  if (!me) redirect("/welcome");
+  const me = await requireMembership();
   const { people, pending } = await getHouseholdPeople(me.householdId);
   const isAdmin = me.role === "admin";
   const active = people.filter((p) => p.status === "active");
@@ -113,6 +113,14 @@ async function House() {
           </p>
         </section>
       )}
+
+      <section className="flex flex-col gap-3" aria-labelledby="app-settings">
+        <h2 id="app-settings" className="font-medium">
+          This phone
+        </h2>
+        <ThemeControl />
+        <InstallButton />
+      </section>
 
       <SignOutButton />
     </>

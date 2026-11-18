@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import type { Database } from "./database.types";
 
-const PUBLIC_PATHS = ["/sign-in", "/auth/"];
+const PUBLIC_PATHS = ["/sign-in", "/auth/", "/offline"];
 
 /** Refreshes the session cookie and keeps signed-out visitors on /sign-in. */
 export async function updateSession(request: NextRequest) {

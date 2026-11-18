@@ -15,6 +15,7 @@ export default async function globalSetup() {
   }
   const run = Date.now().toString(36);
   process.env.E2E_RUN = run;
+  // one household creator per spec file that needs one
   const res = await fetch(`${url}/rest/v1/app_creators`, {
     method: "POST",
     headers: {
@@ -22,7 +23,12 @@ export default async function globalSetup() {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ email: `anis.${run}@test.local`, note: "e2e" }),
+    body: JSON.stringify(
+      ["anis", "shell"].map((name) => ({
+        email: `${name}.${run}@test.local`,
+        note: "e2e",
+      })),
+    ),
   });
   if (!res.ok)
     throw new Error(

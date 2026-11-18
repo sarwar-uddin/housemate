@@ -1,15 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
-
-const run = () => process.env.E2E_RUN as string;
-const email = (name: string) => `${name}.${run()}@test.local`;
-const PASSWORD = "test-password-123";
-
-async function createAccount(page: Page, address: string) {
-  await page.goto("/sign-in");
-  await page.getByLabel("Email").fill(address);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-}
+import { createAccount, email } from "./helpers";
 
 async function newPhone(browser: Browser) {
   const context = await browser.newContext({ ...test.info().project.use });
@@ -69,6 +59,8 @@ test.describe
       await expect(bina.getByText("invited you to Flat 4B")).toBeVisible();
       await bina.getByRole("button", { name: "Join Flat 4B" }).click();
 
+      await expect(bina).toHaveURL(/\/$/);
+      await bina.getByRole("link", { name: "House" }).click();
       await expect(bina).toHaveURL(/\/house$/);
       const people = bina.getByRole("region", { name: "People" });
       await expect(people.getByText("Anis", { exact: true })).toBeVisible();

@@ -5,8 +5,9 @@ electricity, groceries split by daily meal counts, contributions, settlements
 and monthly carry-forward of unpaid balances. Currency BDT, timezone
 Asia/Dhaka.
 
-Status: **Phase 1 (foundation).** Slices 1–3 done: setup; schema, security
-and invite-only sign-up; sign-in, household creation and invitations.
+Status: **Phase 1 (foundation) done.** Setup; schema, security and invite-only
+sign-up; sign-in, household creation and invitations; app shell (five tabs,
+light/dark) and installable PWA. Next: the accounting engine.
 
 ## Develop
 
@@ -32,6 +33,7 @@ address in a private window. Email + password sign-in only exists while
 | `pnpm test`                      | Vitest unit tests (accounting engine lives here)           |
 | `pnpm build`                     | Production build                                           |
 | `pnpm e2e`                       | Playwright on the production build, Pixel 7 viewport       |
+| `pnpm icons`                     | Re-render the app icons from `scripts/icon.svg`            |
 | `pnpm db:reset` / `pnpm db:test` | Rebuild local DB from migrations / run pgTAP tests         |
 
 ## Docs

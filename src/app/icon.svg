@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Housemate</title>
+  <rect width="512" height="512" rx="112" fill="#006666"/>
+  <g fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 240 L256 136 L384 240"/>
+    <path d="M160 216 V372 H352 V216"/>
+    <path d="M224 372 V300 H288 V372"/>
+  </g>
+</svg>

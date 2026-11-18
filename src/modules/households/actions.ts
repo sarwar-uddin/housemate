@@ -50,7 +50,7 @@ export async function acceptInvitation(formData: FormData): Promise<void> {
   });
   if (error)
     redirect(`/welcome?error=${encodeURIComponent(friendlyError(error))}`);
-  redirect("/house");
+  redirect("/");
 }
 
 export async function inviteMember(

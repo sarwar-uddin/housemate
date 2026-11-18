@@ -1,4 +1,5 @@
 import "server-only";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/modules/auth/session";
@@ -120,4 +121,11 @@ export async function getWelcomeState() {
     invitations: invitations.data,
     canCreate: canCreate.data,
   };
+}
+
+/** For screens that need a household: sends people without one to /welcome. */
+export async function requireMembership(): Promise<Membership> {
+  const membership = await getMembership();
+  if (!membership) redirect("/welcome");
+  return membership;
 }

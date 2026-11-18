@@ -38,11 +38,14 @@ free tiers that fit three people.
 4. **The user's own session everywhere.** Server code uses the cookie-based
    Supabase client so RLS applies. The service role exists only in the
    reminder job.
-5. **No offline writes in the MVP.** The service worker caches the app shell
-   and static assets so the app opens instantly and shows an "offline" state;
-   financial data is always fetched fresh (network-first, no stale balances).
-   Offline meal logging with a sync queue is a candidate for later, once the
-   basics are trusted.
+5. **No offline writes in the MVP, and no household data on the phone.** The
+   hand-written service worker (`public/sw.js`) caches only the offline page,
+   the icons and Next.js build files (`/_next/static/`, cache-first; their names
+   change with their content). Pages are network-only and fall back to the
+   offline page; data, server actions and Supabase calls are never touched.
+   So nobody ever sees stale balances, and a shared or lost phone holds no
+   records. Bump `VERSION` in `sw.js` to clear old caches. Offline meal logging
+   with a sync queue is a candidate for later, once the basics are trusted.
 6. **Push is honest.** In-app notifications are rows in `notifications`.
    Browser push (VAPID Web Push) is a second, optional channel. We record
    whether the push service _accepted_ the message, never claim it was seen.
