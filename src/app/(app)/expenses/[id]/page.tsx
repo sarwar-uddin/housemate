@@ -6,9 +6,10 @@ import { Loading, Page } from "@/components/page";
 import { dayLabel, dhakaDateTime, isValidDate } from "@/domain/dates";
 import { formatTaka } from "@/domain/money";
 import { getCurrentUser } from "@/modules/auth/session";
+import { ResplitForm } from "@/modules/bills/components/resplit-form";
 import { VoidForm } from "@/modules/expenses/components/void-form";
 import { payerLabel, SPLIT_LABEL } from "@/modules/expenses/labels";
-import { getExpense } from "@/modules/expenses/queries";
+import { getExpense, getExpenseFormData } from "@/modules/expenses/queries";
 import { requireMembership } from "@/modules/households/queries";
 
 export default function ExpensePage({ params }: PageProps<"/expenses/[id]">) {
@@ -32,15 +33,18 @@ async function ExpenseDetail({
     params,
   ]);
   if (!UUID.test(id)) notFound();
-  const data = await getExpense(me.householdId, id);
+  const [data, { residents }] = await Promise.all([
+    getExpense(me.householdId, id),
+    getExpenseFormData(me.householdId),
+  ]);
   if (!data) notFound();
   const { expense: e, shares, names, locked, history, creatorName } = data;
   const voided = Boolean(e.voided_at);
-  const canChange =
-    !voided &&
-    !locked &&
-    !e.recurring_expense_id &&
-    (e.created_by === user.id || me.role === "admin");
+  const canVoid =
+    !voided && !locked && (e.created_by === user.id || me.role === "admin");
+  // a month's bill is changed by voiding and recording it again, or by re-splitting
+  const canEdit = canVoid && !e.recurring_expense_id;
+  const needsSplit = e.needs_allocation && !voided && !locked;
 
   return (
     <>
@@ -50,6 +54,23 @@ async function ExpenseDetail({
       >
         ← All expenses
       </Link>
+
+      {needsSplit && (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-600/50 p-4 text-sm"
+        >
+          This came to {formatTaka(e.amount)}, not the usual amount, so its
+          fixed split doesn't fit.{" "}
+          {me.role === "admin"
+            ? "Split it below."
+            : "An admin needs to split it."}{" "}
+          Until then it isn't counted.
+        </p>
+      )}
+      {needsSplit && me.role === "admin" && (
+        <ResplitForm expenseId={e.id} amount={e.amount} residents={residents} />
+      )}
 
       {voided && (
         <p
@@ -137,19 +158,21 @@ async function ExpenseDetail({
         </ul>
       </section>
 
-      {canChange && (
+      {canVoid && (
         <div className="flex flex-col gap-2">
-          <Link
-            href={`/expenses/${e.id}/edit`}
-            className="flex h-11 items-center justify-center gap-2 rounded-lg border text-base"
-          >
-            <Pencil aria-hidden className="size-4" />
-            Edit
-          </Link>
+          {canEdit && (
+            <Link
+              href={`/expenses/${e.id}/edit`}
+              className="flex h-11 items-center justify-center gap-2 rounded-lg border text-base"
+            >
+              <Pencil aria-hidden className="size-4" />
+              Edit
+            </Link>
+          )}
           <VoidForm expenseId={e.id} />
         </div>
       )}
-      {!canChange && !voided && locked && (
+      {!canVoid && !voided && locked && (
         <p className="text-sm text-muted-foreground">
           This month is finalized, so this expense can't be changed.
         </p>

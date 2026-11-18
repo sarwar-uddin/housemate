@@ -93,6 +93,16 @@ async function Expenses({
         </p>
       </section>
 
+      <Link
+        href="/expenses/bills"
+        className="flex h-11 items-center justify-between rounded-lg border px-4 text-base"
+      >
+        <span>Monthly bills</span>
+        <span className="text-sm text-muted-foreground">
+          Rent, water, WiFi…
+        </span>
+      </Link>
+
       {!locked && (
         <Link
           href="/expenses/new"
@@ -133,7 +143,20 @@ async function Expenses({
                     className="flex items-center justify-between gap-3 p-4"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{e.description}</p>
+                      <p className="truncate font-medium">
+                        {e.description}
+                        {e.for_month && (
+                          <span className="font-normal text-muted-foreground">
+                            {" "}
+                            · for {monthLabel(e.for_month).split(" ")[0]}
+                          </span>
+                        )}
+                      </p>
+                      {e.needs_allocation && (
+                        <p className="text-sm text-amber-700 dark:text-amber-400">
+                          Needs an admin to split it
+                        </p>
+                      )}
                       <p className="truncate text-sm text-muted-foreground">
                         {payerLabel(e, names)} ·{" "}
                         {SPLIT_LABEL[e.allocation_method]}

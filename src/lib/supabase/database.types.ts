@@ -686,8 +686,17 @@ isOneToOne: true
               "expires_at": string,"household_name": string,"id": string,"invited_as": string,"invited_by": string
             }[]
                            },
+"record_bill":
+{ Args: { "p_amount": number,"p_bill_id": string,"p_for_month"?: string,"p_method": Database["public"]['Enums']["allocation_method"],"p_needs_allocation": boolean,"p_paid_by"?: string,"p_paid_on": string,"p_payer_type": Database["public"]['Enums']["payer_type"],"p_reference"?: string,"p_shares": Json }; Returns: string
+                           },
+"resplit_bill":
+{ Args: { "p_expense_id": string,"p_shares": Json }; Returns: undefined
+                           },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"save_bill":
+{ Args: { "p_active": boolean,"p_bill_id": string,"p_category_id": string,"p_due_day": number,"p_effective_from": string,"p_expected": number,"p_household_id": string,"p_method": Database["public"]['Enums']["allocation_method"],"p_name": string,"p_notes"?: string,"p_shares": Json }; Returns: string
                            },
 "set_meal_entry":
 { Args: { "p_date": string,"p_guests": number,"p_household_id": string,"p_member_id": string,"p_personal": number }; Returns: undefined

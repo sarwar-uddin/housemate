@@ -57,7 +57,7 @@ export async function getExpenseFormData(householdId: string) {
 }
 
 const EXPENSE_COLUMNS =
-  "id, description, amount, expense_date, payer_type, paid_by_member_id, allocation_method, reference, notes, created_by, created_at, voided_at, void_reason, recurring_expense_id, period_id, category:expense_categories(id, name, kind, in_meal_pool)";
+  "id, description, amount, expense_date, for_month, payer_type, paid_by_member_id, allocation_method, needs_allocation, reference, notes, created_by, created_at, voided_at, void_reason, recurring_expense_id, period_id, category:expense_categories(id, name, kind, in_meal_pool)";
 
 export async function getExpensesForMonth(householdId: string, month: string) {
   const supabase = await createClient();
