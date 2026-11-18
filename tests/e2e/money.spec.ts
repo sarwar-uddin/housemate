@@ -80,4 +80,29 @@ test.describe
       ).toContainText("You owe ৳150");
       await expect(bina.getByText("owed ৳50")).toBeVisible();
     });
+
+    test("how to settle up, from each person's side, with a ready-filled payment", async () => {
+      await me.goto("/money");
+      const mine = me.getByRole("region", { name: "How to settle up" });
+      await expect(mine).toContainText("Bina puts ৳150 into the fund");
+      await expect(mine).toContainText(
+        "You can take ৳50 back from the fund, or leave it as credit for next month",
+      );
+
+      await bina.goto("/money");
+      const hers = bina.getByRole("region", { name: "How to settle up" });
+      await expect(hers).toContainText("Put ৳150 into the fund");
+      await hers.getByRole("link", { name: "Record it" }).click();
+      await expect(bina.getByLabel("Amount (৳)")).toHaveValue("150");
+      await expect(
+        bina.getByRole("radio", { name: "Into the fund" }),
+      ).toBeChecked();
+    });
+
+    test("your history shows the month so far", async () => {
+      await bina.goto("/money/history");
+      const month = bina.getByRole("listitem").first();
+      await expect(month).toContainText("Open");
+      await expect(month).toContainText("You owe ৳150");
+    });
   });

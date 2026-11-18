@@ -104,44 +104,37 @@ async function monthData(db: Db, householdId: string, month: string) {
   };
 }
 
+export type MonthEntry = {
+  month: string;
+  finalized: boolean;
+  result: MonthResult;
+};
+
 /**
- * Computes `month`'s statement from the database with the accounting engine.
- * Opening balances come from the previous month's statement (computed the same
- * way, back to the household's first month, whose opening is the admin's
- * starting balances). Finalized snapshots will short-cut this in slice 12.
+ * Computes every month's statement from the household's first month up to
+ * `upTo`, carrying balances forward (the first month opens with the admin's
+ * starting balances). Stops at the first month that can't be computed: later
+ * months depend on it. Finalized snapshots will short-cut this in slice 12.
  */
-export async function loadMonth(
+export async function loadHistory(
   householdId: string,
-  month: string,
+  upTo: string,
   mode: Mode = "provisional",
-): Promise<MonthResult> {
+): Promise<MonthEntry[]> {
   const db = await createClient();
   const base = await household(db, householdId);
   const memberNames = new Map(base.members.map((m) => [m.id, m.display_name]));
   const today = todayInDhaka();
-
+  const startMonth = monthOf(base.startedOn);
   const firstMonth =
-    base.firstMonth && base.firstMonth < monthOf(base.startedOn)
+    base.firstMonth && base.firstMonth < startMonth
       ? base.firstMonth
-      : monthOf(base.startedOn);
-  if (month < firstMonth) {
-    return {
-      ok: false,
-      issues: [
-        {
-          code: "NO_PARTICIPANTS",
-          severity: "error",
-          message: "The household hadn't started yet.",
-        },
-      ],
-      memberNames,
-    };
-  }
+      : startMonth;
+  if (upTo < firstMonth) return [];
 
-  // Walk forward from the first month, carrying balances.
   const months: string[] = [];
   for (
-    let m = month;
+    let m = upTo;
     m >= firstMonth && months.length < MAX_CHAIN;
     m = addMonths(m, -1)
   )
@@ -153,6 +146,7 @@ export async function loadMonth(
   }));
   let fundCashOpening = base.starting.reduce((t, s) => t + s.amount, 0);
   let openingIsEstimate = false;
+  const out: MonthEntry[] = [];
 
   for (const m of months) {
     const data = await monthData(db, householdId, m);
@@ -214,24 +208,33 @@ export async function loadMonth(
       asOf: today,
       startedOn: base.startedOn,
     };
-    const isTarget = m === month;
-    const result = computeStatement(inputs, isTarget ? mode : "provisional");
+    const finalized = data.period?.status === "finalized";
+    const result = computeStatement(inputs, m === upTo ? mode : "provisional");
     if (!result.ok) {
-      if (isTarget) return { ok: false, issues: result.issues, memberNames };
-      return {
-        ok: false,
-        memberNames,
-        issues: [
-          {
-            code: "OPENING_IMBALANCE",
-            severity: "error",
-            message: `An earlier month (${m.slice(0, 7)}) has problems that must be fixed first: ${result.issues[0]?.message ?? ""}`,
-          },
-        ],
-      };
+      out.push({
+        month: m,
+        finalized,
+        result: {
+          ok: false,
+          memberNames,
+          issues:
+            m === upTo
+              ? result.issues
+              : [
+                  {
+                    code: "OPENING_IMBALANCE",
+                    severity: "error",
+                    message: `An earlier month (${m.slice(0, 7)}) has problems that must be fixed first: ${result.issues[0]?.message ?? ""}`,
+                  },
+                ],
+        },
+      });
+      break;
     }
-    if (isTarget) {
-      return {
+    out.push({
+      month: m,
+      finalized,
+      result: {
         ok: true,
         statement: result.statement,
         issues: result.issues,
@@ -248,20 +251,35 @@ export async function loadMonth(
                 : `Payment ${memberNames.get(p.from_member_id ?? "") ?? ""} → ${memberNames.get(p.to_member_id ?? "") ?? ""}`,
           ]),
         ),
-      };
-    }
-    if (data.period?.status !== "finalized") openingIsEstimate = true;
+      },
+    });
+    if (!finalized) openingIsEstimate = true;
     ({ opening, fundCashOpening } = carryForward(result.statement));
   }
+  return out;
+}
+
+/** One month's statement (see loadHistory). */
+export async function loadMonth(
+  householdId: string,
+  month: string,
+  mode: Mode = "provisional",
+): Promise<MonthResult> {
+  const history = await loadHistory(householdId, month, mode);
+  const last = history.at(-1);
+  if (last?.month === month) return last.result;
+  if (last && !last.result.ok) return last.result;
+  const db = await createClient();
+  const { members } = await household(db, householdId);
   return {
     ok: false,
+    memberNames: new Map(members.map((m) => [m.id, m.display_name])),
     issues: [
       {
         code: "NO_PARTICIPANTS",
         severity: "error",
-        message: "Nothing to show.",
+        message: "The household hadn't started yet.",
       },
     ],
-    memberNames,
   };
 }

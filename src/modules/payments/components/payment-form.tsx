@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { recordPayment } from "../actions";
 import { METHOD_LABEL } from "../labels";
 
-type Kind = "contribution" | "paid" | "received" | "fund_payout";
+export type Kind = "contribution" | "paid" | "received" | "fund_payout";
 const choice =
   "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-3 text-center text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring";
 
@@ -20,6 +20,7 @@ export function PaymentForm({
   usesFund,
   canRunFund,
   today,
+  initial,
 }: {
   householdId: string;
   me: string;
@@ -28,16 +29,20 @@ export function PaymentForm({
   /** Manager or admin: may record deposits for others and payouts */
   canRunFund: boolean;
   today: string;
+  /** pre-filled from a settle-up suggestion */
+  initial?: { kind?: Kind; person?: string; amount?: string };
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string>();
   const others = residents.filter((r) => r.id !== me);
-  const [kind, setKind] = useState<Kind>(usesFund ? "contribution" : "paid");
+  const startKind: Kind = initial?.kind ?? (usesFund ? "contribution" : "paid");
+  const [kind, setKind] = useState<Kind>(startKind);
   const [person, setPerson] = useState(
-    kind === "contribution" ? me : (others[0]?.id ?? ""),
+    initial?.person ??
+      (startKind === "contribution" ? me : (others[0]?.id ?? "")),
   );
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(initial?.amount ?? "");
   const [paidOn, setPaidOn] = useState(today);
   const [method, setMethod] = useState<keyof typeof METHOD_LABEL>("cash");
   const [reference, setReference] = useState("");

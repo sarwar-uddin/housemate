@@ -4,12 +4,15 @@ import { Loading, Page } from "@/components/page";
 import { dayLabel, monthLabel, monthOf, todayInDhaka } from "@/domain/dates";
 import { depositStatus } from "@/domain/deposits";
 import { formatTaka } from "@/domain/money";
+import { suggestSettlements } from "@/domain/settlements";
 import { cn } from "@/lib/utils";
 import {
+  agingSentence,
   balanceSentence,
   entryKey,
   entryLabel,
   issueLine,
+  suggestionSentence,
 } from "@/modules/accounting/explain";
 import { loadMonth } from "@/modules/accounting/queries";
 import { requireMembership } from "@/modules/households/queries";
@@ -66,8 +69,15 @@ async function Money() {
             {waiting.length} waiting for you
           </span>
         ) : (
-          <span className="text-sm text-muted-foreground">history</span>
+          <span className="text-sm text-muted-foreground">this month</span>
         )}
+      </Link>
+      <Link
+        href="/money/history"
+        className="flex h-11 items-center justify-between rounded-lg border px-4 text-base"
+      >
+        <span>Your history</span>
+        <span className="text-sm text-muted-foreground">month by month</span>
       </Link>
     </div>
   );
@@ -156,6 +166,15 @@ async function Money() {
     payments: result.paymentNames,
   };
   const warnings = issues.filter((i) => i.severity === "warning");
+  const suggestions = suggestSettlements(
+    s.lines.map((l, i) => ({
+      memberId: l.memberId,
+      closing: l.closing,
+      sortOrder: i,
+    })),
+    { usesFund: deposits.usesFund },
+  );
+  const plain = (p: number) => formatTaka(p).replace("৳", "").replace(/,/g, "");
 
   return (
     <>
@@ -200,6 +219,11 @@ async function Money() {
               <li className="text-muted-foreground">Nothing yet this month.</li>
             )}
           </ul>
+          {agingSentence(mine.origins, month) && (
+            <p className="text-sm text-amber-700 dark:text-amber-400">
+              {agingSentence(mine.origins, month)}
+            </p>
+          )}
           <p className="border-t pt-2 text-sm text-muted-foreground">
             Your share {formatTaka(mine.obligation)} · you've put in{" "}
             {formatTaka(mine.credits)}
@@ -208,6 +232,48 @@ async function Money() {
       )}
 
       {actions}
+
+      {suggestions.length > 0 && (
+        <section aria-labelledby="settle-up" className="flex flex-col gap-2">
+          <h2 id="settle-up" className="font-medium">
+            How to settle up
+          </h2>
+          <ul className="flex flex-col divide-y rounded-xl border">
+            {suggestions.map((t) => {
+              const link =
+                t.kind === "contribution" && t.from === me.memberId
+                  ? `/money/pay?kind=contribution&amount=${plain(t.amount)}`
+                  : t.kind === "settlement" && t.from === me.memberId
+                    ? `/money/pay?kind=paid&person=${t.to}&amount=${plain(t.amount)}`
+                    : t.kind === "fund_payout" && canRunFund
+                      ? `/money/pay?kind=fund_payout&person=${t.to}&amount=${plain(t.amount)}`
+                      : null;
+              return (
+                <li
+                  key={`${t.kind}-${t.from}-${t.to}`}
+                  className="flex items-center justify-between gap-3 p-4"
+                >
+                  <span className={cn(t.optional && "text-muted-foreground")}>
+                    {suggestionSentence(t, memberNames, me.memberId)}
+                  </span>
+                  {link && (
+                    <Link
+                      href={link}
+                      className="shrink-0 rounded-lg border px-3 py-2 text-sm text-primary"
+                    >
+                      Record it
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-sm text-muted-foreground">
+            Based on balances so far; the final numbers come at month end.
+          </p>
+        </section>
+      )}
+
       {depositsCard}
 
       {others.length > 0 && (

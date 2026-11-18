@@ -58,3 +58,70 @@ export function entryKey(entry: Entry): string {
   if (entry.type === "payment") return `payment-${entry.paymentId}`;
   return entry.type;
 }
+
+const monthName = (m: string) =>
+  [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ][Number(m.slice(5, 7)) - 1];
+
+/**
+ * "Of this, ৳300 is still owed from October." Only for debts, and only when
+ * some of it is older than this month (oldest debt is paid first, §7).
+ */
+export function agingSentence(
+  origins: readonly { month: string; amount: number }[],
+  month: string,
+): string | null {
+  const older = origins.filter((o) => o.amount < 0 && o.month < month);
+  if (older.length === 0) return null;
+  const parts = older.map(
+    (o) => `${formatTaka(-o.amount)} from ${monthName(o.month)}`,
+  );
+  const list =
+    parts.length === 1
+      ? parts[0]
+      : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+  return `Of this, ${list} is still owed from before.`;
+}
+
+export type Suggestion = {
+  kind: "contribution" | "fund_payout" | "settlement";
+  from: string | null;
+  to: string | null;
+  amount: number;
+  optional: boolean;
+};
+
+/** A settle-up suggestion in words, from `me`'s point of view where it involves them. */
+export function suggestionSentence(
+  s: Suggestion,
+  names: Map<string, string>,
+  me: string,
+): string {
+  const n = (id: string | null) =>
+    id === me ? "You" : (names.get(id ?? "") ?? "Someone");
+  if (s.kind === "contribution") {
+    return s.from === me
+      ? `Put ${formatTaka(s.amount)} into the fund`
+      : `${n(s.from)} puts ${formatTaka(s.amount)} into the fund`;
+  }
+  if (s.kind === "fund_payout") {
+    return s.to === me
+      ? `You can take ${formatTaka(s.amount)} back from the fund, or leave it as credit for next month`
+      : `${n(s.to)} can take ${formatTaka(s.amount)} back from the fund, or leave it as credit`;
+  }
+  if (s.from === me) return `Pay ${n(s.to)} ${formatTaka(s.amount)}`;
+  if (s.to === me) return `${n(s.from)} pays you ${formatTaka(s.amount)}`;
+  return `${n(s.from)} pays ${n(s.to)} ${formatTaka(s.amount)}`;
+}

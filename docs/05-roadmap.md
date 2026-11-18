@@ -36,7 +36,7 @@ Docs in this folder. Done 2026-11-18.
 
 10. ✓ **Deposits + payments** (2026-11-19): manager sets monthly deposit targets; contributions, settlements, payouts; confirm/reject;
     reversals.
-11. **Ledger + settlement suggestions + aging.**
+11. ✓ **Ledger + settlement suggestions + aging** (2026-11-19).
 12. **Month-end**: review checklist, finalize (transactional snapshot),
     carry-forward, reopen.
 
