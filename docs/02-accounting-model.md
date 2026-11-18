@@ -1,6 +1,6 @@
 # Housemate — Accounting model
 
-Status: **Phase 0, decisions of 2026-11-18 applied.** Rules marked **[Q-n]**
+Status: **Implemented in `src/domain/` (slice 5, 2026-11-19).** Rules marked **[Q-n]**
 use the proposed default from [06-open-questions.md](06-open-questions.md),
 which stands unless changed.
 
@@ -125,9 +125,11 @@ in `sort_order` gets the extra poisha).
   (proposed default; the alternative is automatic proportional scaling).
 - Maid (or any recurring expense) can be inactive: no instance is generated.
 - An instance is created at the start of the month in which the bill is due.
-  If it is somehow still unpaid at month end, it still counts in that month
-  (it shows up in the review checklist); whoever pays it later gets the credit
-  then.
+  While it is unpaid it already counts as owed in the live view. **A month
+  can't be finalized with an unpaid bill** (`UNPAID_EXPENSE`): record who paid
+  it, or move it to next month. (An earlier draft let the payer be credited
+  later, but a finalized month is locked, so there would be nowhere to record
+  that payment.)
 
 ### 5.2 Electricity (prepaid)
 
@@ -210,6 +212,23 @@ a negative opening adds to what r must pay. Carry-forward is therefore
 automatic and the underlying expense is never duplicated: the next period only
 sees one number, `opening_r`.
 
+### Opening balances must be backed by cash
+
+`Σ opening_r` must equal the fund's opening cash (`OPENING_IMBALANCE`
+otherwise). Every taka someone is owed has to be somewhere: in the fund, or owed
+by another resident. This matters when an admin types in starting balances from
+before the app: "A owes ৳2 000" must say to whom.
+
+### Two modes
+
+- **Final** (month end): any problem is an error and no statement is produced
+  until it's fixed. The month-end checklist is exactly this list of errors.
+- **Provisional** (the live "this month so far" view): problems that only matter
+  at month end become warnings. An expense that can't be shared yet (a bill
+  that needs re-splitting, groceries with no meals recorded) is **set aside
+  entirely**, both its cost and its payer's credit, so the numbers shown still
+  reconcile exactly. Meal days after today aren't expected yet.
+
 ### Invariants (checked on every computation; failure = no statement)
 
 1. Every allocation sums to its expense.
@@ -222,10 +241,13 @@ sees one number, `opening_r`.
 
 ### Where an outstanding balance came from (aging)
 
-To show "৳480 of your ৳1 200 debt is from October", credits are applied to
-the **oldest debt first** (FIFO) **[Q-10]**. The finalize snapshot stores, per
-resident, the closing balance broken down by origin month. This is reporting
-only; it never changes the balance itself.
+To show "৳480 of your ৳1 200 debt is from October", each month's **credits pay
+off the oldest debt first**, and only then are the month's new charges added
+(strict FIFO, decision Q-10). So someone who paid a lot this month has cleared
+their old debt, and what remains is this month's. The finalize snapshot stores,
+per resident, the closing balance broken down by origin month. This is
+reporting only; it never changes the balance itself. A balance never holds old
+debt and credit at the same time.
 
 ## 8. Settlement suggestions
 
@@ -251,8 +273,9 @@ produced it.
    entries are allowed but flagged).
 2. Checklist, each item blocking until resolved:
    unrecorded meal days · bills without actual amounts · fixed allocations that
-   don't match the actual amount · pending payments (confirm or reject) ·
-   `ZERO_MEAL_UNITS` · invariant failures.
+   don't match the actual amount · bills not marked as paid · pending payments
+   (confirm or reject) · `ZERO_MEAL_UNITS` · opening balances that don't match
+   the fund · invariant failures.
 3. The engine produces the statement; admin reviews it per resident.
 4. **Finalize** — one database transaction: checks the period `revision` hasn't
    changed since the preview (otherwise "something changed, review again"),
@@ -290,8 +313,9 @@ Opening: A −2 000 (from October), B +2 000, C 0.
 | Settlements   |        0 |   −1 000 |   +1 000 |                       0 |
 | **Closing**   | **−480** | **+840** | **−360** |                 **0 ✓** |
 
-Suggested: A pays B ৳480, C pays B ৳360. A's ৳480 debt originates in October
-(November's net +1 520 paid off the older debt first).
+Suggested: A pays B ৳480, C pays B ৳360. A's ৳480 debt is **November's**: A's
+credits this month (৳16 000 of rent and electricity paid) cleared October's
+৳2 000 first, and then November's ৳14 480 of charges left ৳480 owing.
 
 ## 11. Worked example with the fund (our normal case; also a unit test)
 

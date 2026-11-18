@@ -22,7 +22,7 @@ Docs in this folder. Done 2026-11-18.
 
 ## Phase 2 — Accounting core ← _next_
 
-5. **Domain engine first**: `money`, `allocate`, meal pool, electricity,
+5. ✓ **Domain engine first** (2026-11-19, 128 unit tests incl. 7 000 randomised cases; mutation-checked): `money`, `allocate`, meal pool, electricity,
    statement, invariants — fully unit-tested, including the worked example,
    before any UI uses it.
 6. **Meals**: counter screen, calendar, missing-day states, logged edits.
