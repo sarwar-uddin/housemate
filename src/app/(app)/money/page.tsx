@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Loading, Page } from "@/components/page";
-import { monthLabel, monthOf, todayInDhaka } from "@/domain/dates";
+import { dayLabel, monthLabel, monthOf, todayInDhaka } from "@/domain/dates";
+import { depositStatus } from "@/domain/deposits";
 import { formatTaka } from "@/domain/money";
 import { cn } from "@/lib/utils";
 import {
@@ -11,6 +13,11 @@ import {
 } from "@/modules/accounting/explain";
 import { loadMonth } from "@/modules/accounting/queries";
 import { requireMembership } from "@/modules/households/queries";
+import {
+  getDepositTargets,
+  getPayments,
+  getWaitingForMe,
+} from "@/modules/payments/queries";
 
 export default function MoneyPage() {
   return (
@@ -25,23 +32,115 @@ export default function MoneyPage() {
 async function Money() {
   const me = await requireMembership();
   const month = monthOf(todayInDhaka());
-  const result = await loadMonth(me.householdId, month);
+  const canRunFund = me.isManager || me.role === "admin";
+  const [result, deposits, payments, waiting] = await Promise.all([
+    loadMonth(me.householdId, month),
+    getDepositTargets(me.householdId, month),
+    getPayments(me.householdId, month),
+    getWaitingForMe(me.householdId, me.memberId, canRunFund),
+  ]);
+  const depositLines = depositStatus(
+    deposits.targets,
+    payments
+      .filter(
+        (p) => p.kind === "contribution" && p.status === "confirmed" && p.from,
+      )
+      .map((p) => ({ memberId: p.from as string, amount: p.amount })),
+  );
 
-  if (!result.ok) {
-    return (
-      <section
-        role="alert"
-        className="flex flex-col gap-2 rounded-xl border border-destructive/40 p-4"
+  const actions = (
+    <div className="flex flex-col gap-2">
+      <Link
+        href="/money/pay"
+        className="flex h-12 items-center justify-center rounded-lg bg-primary text-base font-medium text-primary-foreground"
       >
-        <h2 className="font-medium">The numbers can't be worked out yet</h2>
-        <ul className="list-disc pl-5 text-sm">
-          {result.issues.map((i) => (
-            <li key={`${i.code}-${i.message}`}>
-              {issueLine(i, result.memberNames)}
+        Record a payment
+      </Link>
+      <Link
+        href="/money/payments"
+        className="flex h-11 items-center justify-between rounded-lg border px-4 text-base"
+      >
+        <span>Payments</span>
+        {waiting.length > 0 ? (
+          <span className="rounded-full bg-primary px-2 text-sm text-primary-foreground">
+            {waiting.length} waiting for you
+          </span>
+        ) : (
+          <span className="text-sm text-muted-foreground">history</span>
+        )}
+      </Link>
+    </div>
+  );
+
+  const depositsCard = deposits.usesFund && (
+    <section aria-labelledby="deposits" className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between">
+        <h2 id="deposits" className="font-medium">
+          Deposits for {monthLabel(month).split(" ")[0]}
+        </h2>
+        {canRunFund && (
+          <Link href="/money/deposits" className="text-sm text-primary">
+            {deposits.targets.length ? "Change" : "Set deposits"}
+          </Link>
+        )}
+      </div>
+      {depositLines.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          The Manager hasn't set this month's deposits yet.
+        </p>
+      ) : (
+        <ul className="flex flex-col divide-y rounded-xl border">
+          {depositLines.map((d) => (
+            <li
+              key={d.memberId}
+              className="flex items-center justify-between gap-3 p-4"
+            >
+              <div>
+                <p className="font-medium">
+                  {result.memberNames.get(d.memberId)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {formatTaka(d.paid)} of {formatTaka(d.target)} paid
+                </p>
+              </div>
+              <p
+                className={cn(
+                  "text-right text-sm tabular-nums",
+                  d.remaining > 0
+                    ? "text-amber-700 dark:text-amber-400"
+                    : "text-primary",
+                )}
+              >
+                {d.remaining > 0
+                  ? `${formatTaka(d.remaining)} to pay by ${dayLabel(deposits.dueDate)}`
+                  : "Paid"}
+              </p>
             </li>
           ))}
         </ul>
-      </section>
+      )}
+    </section>
+  );
+
+  if (!result.ok) {
+    return (
+      <>
+        {actions}
+        <section
+          role="alert"
+          className="flex flex-col gap-2 rounded-xl border border-destructive/40 p-4"
+        >
+          <h2 className="font-medium">The numbers can't be worked out yet</h2>
+          <ul className="list-disc pl-5 text-sm">
+            {result.issues.map((i) => (
+              <li key={`${i.code}-${i.message}`}>
+                {issueLine(i, result.memberNames)}
+              </li>
+            ))}
+          </ul>
+        </section>
+        {depositsCard}
+      </>
     );
   }
 
@@ -107,6 +206,9 @@ async function Money() {
           </p>
         </section>
       )}
+
+      {actions}
+      {depositsCard}
 
       {others.length > 0 && (
         <section aria-labelledby="everyone" className="flex flex-col gap-2">

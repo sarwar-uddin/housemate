@@ -24,10 +24,12 @@ export default async function globalSetup() {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(
-      ["anis", "shell", "meals", "spend", "bills", "money"].map((name) => ({
-        email: `${name}.${run}@test.local`,
-        note: "e2e",
-      })),
+      ["anis", "shell", "meals", "spend", "bills", "money", "pay"].map(
+        (name) => ({
+          email: `${name}.${run}@test.local`,
+          note: "e2e",
+        }),
+      ),
     ),
   });
   if (!res.ok)

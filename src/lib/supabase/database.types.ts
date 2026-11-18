@@ -678,6 +678,9 @@ isOneToOne: true
 "create_household":
 { Args: { "p_my_name": string,"p_name": string }; Returns: string
                            },
+"decide_payment":
+{ Args: { "p_confirm": boolean,"p_payment_id": string,"p_reason"?: string }; Returns: undefined
+                           },
 "invite_member":
 { Args: { "p_display_name": string,"p_email": string,"p_household_id": string,"p_role"?: Database["public"]['Enums']["member_role"] }; Returns: string
                            },
@@ -689,14 +692,23 @@ isOneToOne: true
 "record_bill":
 { Args: { "p_amount": number,"p_bill_id": string,"p_for_month"?: string,"p_method": Database["public"]['Enums']["allocation_method"],"p_needs_allocation": boolean,"p_paid_by"?: string,"p_paid_on": string,"p_payer_type": Database["public"]['Enums']["payer_type"],"p_reference"?: string,"p_shares": Json }; Returns: string
                            },
+"record_payment":
+{ Args: { "p_amount": number,"p_description"?: string,"p_from"?: string,"p_household_id": string,"p_kind": Database["public"]['Enums']["payment_kind"],"p_method": Database["public"]['Enums']["payment_method"],"p_paid_on": string,"p_reference"?: string,"p_to"?: string }; Returns: string
+                           },
 "resplit_bill":
 { Args: { "p_expense_id": string,"p_shares": Json }; Returns: undefined
+                           },
+"reverse_payment":
+{ Args: { "p_payment_id": string,"p_reason": string }; Returns: string
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
                            },
 "save_bill":
 { Args: { "p_active": boolean,"p_bill_id": string,"p_category_id": string,"p_due_day": number,"p_effective_from": string,"p_expected": number,"p_household_id": string,"p_method": Database["public"]['Enums']["allocation_method"],"p_name": string,"p_notes"?: string,"p_shares": Json }; Returns: string
+                           },
+"set_deposit_targets":
+{ Args: { "p_household_id": string,"p_month": string,"p_targets": Json }; Returns: undefined
                            },
 "set_meal_entry":
 { Args: { "p_date": string,"p_guests": number,"p_household_id": string,"p_member_id": string,"p_personal": number }; Returns: undefined

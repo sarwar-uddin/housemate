@@ -34,7 +34,7 @@ Docs in this folder. Done 2026-11-18.
 
 ## Phase 3 — Payments and settlements
 
-10. **Deposits + payments**: manager sets monthly deposit targets; contributions, settlements, payouts; confirm/reject;
+10. ✓ **Deposits + payments** (2026-11-19): manager sets monthly deposit targets; contributions, settlements, payouts; confirm/reject;
     reversals.
 11. **Ledger + settlement suggestions + aging.**
 12. **Month-end**: review checklist, finalize (transactional snapshot),
