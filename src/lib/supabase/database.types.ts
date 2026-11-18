@@ -681,6 +681,12 @@ isOneToOne: true
 "decide_payment":
 { Args: { "p_confirm": boolean,"p_payment_id": string,"p_reason"?: string }; Returns: undefined
                            },
+"fill_missing_meals":
+{ Args: { "p_from": string,"p_household_id": string,"p_member_id": string,"p_to": string }; Returns: number
+                           },
+"finalize_period":
+{ Args: { "p_household_id": string,"p_month": string,"p_revision": number,"p_statement": Json }; Returns: undefined
+                           },
 "invite_member":
 { Args: { "p_display_name": string,"p_email": string,"p_household_id": string,"p_role"?: Database["public"]['Enums']["member_role"] }; Returns: string
                            },
@@ -694,6 +700,9 @@ isOneToOne: true
                            },
 "record_payment":
 { Args: { "p_amount": number,"p_description"?: string,"p_from"?: string,"p_household_id": string,"p_kind": Database["public"]['Enums']["payment_kind"],"p_method": Database["public"]['Enums']["payment_method"],"p_paid_on": string,"p_reference"?: string,"p_to"?: string }; Returns: string
+                           },
+"reopen_period":
+{ Args: { "p_household_id": string,"p_month": string,"p_reason": string }; Returns: undefined
                            },
 "resplit_bill":
 { Args: { "p_expense_id": string,"p_shares": Json }; Returns: undefined
@@ -712,6 +721,9 @@ isOneToOne: true
                            },
 "set_meal_entry":
 { Args: { "p_date": string,"p_guests": number,"p_household_id": string,"p_member_id": string,"p_personal": number }; Returns: undefined
+                           },
+"set_period_review":
+{ Args: { "p_household_id": string,"p_month": string,"p_review": boolean }; Returns: undefined
                            },
 "update_expense":
 { Args: { "p_amount": number,"p_category_id": string,"p_description": string,"p_expense_date": string,"p_expense_id": string,"p_method": Database["public"]['Enums']["allocation_method"],"p_notes"?: string,"p_paid_by"?: string,"p_payer_type": Database["public"]['Enums']["payer_type"],"p_reference"?: string,"p_shares": Json }; Returns: undefined

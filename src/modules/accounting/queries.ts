@@ -10,7 +10,7 @@ import type {
   PeriodStatement,
 } from "@/domain/accounting";
 import { carryForward, computeStatement } from "@/domain/accounting";
-import { addMonths, monthOf, todayInDhaka } from "@/domain/dates";
+import { addMonths, monthLabel, monthOf, todayInDhaka } from "@/domain/dates";
 import { createClient } from "@/lib/supabase/server";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
@@ -64,13 +64,16 @@ async function household(db: Db, householdId: string) {
 
 async function monthData(db: Db, householdId: string, month: string) {
   const next = addMonths(month, 1);
-  const [period, expenses, meals, payments] = await Promise.all([
-    db
-      .from("accounting_periods")
-      .select("id, status, period_members(member_id, weight)")
-      .eq("household_id", householdId)
-      .eq("month", month)
-      .maybeSingle(),
+  // The period (and its change counter) is read FIRST: anything that changes
+  // after this bumps the revision, so finalizing with stale numbers is refused.
+  const period = await db
+    .from("accounting_periods")
+    .select("id, status, revision, period_members(member_id, weight)")
+    .eq("household_id", householdId)
+    .eq("month", month)
+    .maybeSingle();
+  if (period.error) throw period.error;
+  const [expenses, meals, payments, snapshot] = await Promise.all([
     db
       .from("expenses")
       .select(
@@ -93,20 +96,33 @@ async function monthData(db: Db, householdId: string, month: string) {
       .eq("household_id", householdId)
       .gte("paid_on", month)
       .lt("paid_on", next),
+    period.data?.status === "finalized"
+      ? db
+          .from("period_statements")
+          .select(
+            "fund_cash_closing, lines:period_statement_lines(member_id, closing), origins:balance_origins(member_id, origin_month, amount)",
+          )
+          .eq("period_id", period.data.id)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ]);
-  for (const r of [period, expenses, meals, payments])
+  for (const r of [expenses, meals, payments, snapshot])
     if (r.error) throw r.error;
   return {
     period: period.data,
     expenses: expenses.data ?? [],
     meals: meals.data ?? [],
     payments: payments.data ?? [],
+    snapshot: snapshot.data,
   };
 }
 
 export type MonthEntry = {
   month: string;
   finalized: boolean;
+  /** the period's change counter when it was read (for finalizing safely) */
+  revision: number;
+  inputs: PeriodInputs;
   result: MonthResult;
 };
 
@@ -214,6 +230,8 @@ export async function loadHistory(
       out.push({
         month: m,
         finalized,
+        revision: data.period?.revision ?? 0,
+        inputs,
         result: {
           ok: false,
           memberNames,
@@ -231,13 +249,33 @@ export async function loadHistory(
       });
       break;
     }
+    // A finalized month's saved snapshot is the record. If recomputing gives
+    // different balances (e.g. after an engine change), say so, and carry the
+    // snapshot forward, not the recomputation.
+    const snap = data.snapshot;
+    const issues = [...result.issues];
+    if (finalized && snap) {
+      const saved = new Map(snap.lines.map((l) => [l.member_id, l.closing]));
+      const differs = result.statement.lines.some(
+        (l) => (saved.get(l.memberId) ?? 0) !== l.closing,
+      );
+      if (differs) {
+        issues.push({
+          code: "SNAPSHOT_DIFFERS",
+          severity: "warning",
+          message: `${monthLabel(m)} was finalized with different balances than the records give today. The finalized balances are used.`,
+        });
+      }
+    }
     out.push({
       month: m,
       finalized,
+      revision: data.period?.revision ?? 0,
+      inputs,
       result: {
         ok: true,
         statement: result.statement,
-        issues: result.issues,
+        issues,
         openingIsEstimate,
         memberNames,
         expenseNames: new Map(data.expenses.map((e) => [e.id, e.description])),
@@ -254,7 +292,18 @@ export async function loadHistory(
       },
     });
     if (!finalized) openingIsEstimate = true;
-    ({ opening, fundCashOpening } = carryForward(result.statement));
+    if (finalized && snap) {
+      opening = snap.lines.map((l) => ({
+        memberId: l.member_id,
+        amount: l.closing,
+        origins: snap.origins
+          .filter((o) => o.member_id === l.member_id)
+          .map((o) => ({ month: o.origin_month, amount: o.amount })),
+      }));
+      fundCashOpening = snap.fund_cash_closing;
+    } else {
+      ({ opening, fundCashOpening } = carryForward(result.statement));
+    }
   }
   return out;
 }
@@ -282,4 +331,17 @@ export async function loadMonth(
       },
     ],
   };
+}
+
+/** open / review / finalized ("open" when the month has no records yet) */
+export async function getPeriodStatus(householdId: string, month: string) {
+  const db = await createClient();
+  const { data, error } = await db
+    .from("accounting_periods")
+    .select("status")
+    .eq("household_id", householdId)
+    .eq("month", month)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.status ?? "open";
 }

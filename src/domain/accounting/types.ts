@@ -106,7 +106,9 @@ export type IssueCode =
   | "NEEDS_ALLOCATION"
   | "UNPAID_EXPENSE"
   | "PENDING_PAYMENT"
-  | "FUND_NEGATIVE";
+  | "FUND_NEGATIVE"
+  /** a finalized month recomputes differently from its saved snapshot */
+  | "SNAPSHOT_DIFFERS";
 
 export type Issue = {
   code: IssueCode;

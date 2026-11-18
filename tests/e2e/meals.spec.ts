@@ -100,6 +100,39 @@ test.describe
       await expect(value(page, "Bina", "guests")).toHaveText("1");
     });
 
+    test("reloading straight after a tap still saves it", async () => {
+      await page
+        .getByRole("button", { name: "One more guest for Bina" })
+        .click();
+      await page.reload(); // no waiting at all
+      // the save is sent as the page unloads; it may land just after the new
+      // page is drawn, so look again until it shows (it must never be lost)
+      await expect
+        .poll(
+          async () => {
+            await page.reload();
+            return value(page, "Bina", "guests").textContent();
+          },
+          { timeout: 10_000 },
+        )
+        .toBe("2");
+    });
+
+    test("the save endpoint refuses requests from other sites", async () => {
+      const response = await page.request.post("/api/meals", {
+        headers: {
+          origin: "https://evil.example",
+          "content-type": "application/json",
+        },
+        data: {
+          action: "clear",
+          memberId: "00000000-0000-0000-0000-000000000000",
+          date: "2026-01-01",
+        },
+      });
+      expect(response.status()).toBe(403);
+    });
+
     test("you can go back a day and fill it in, but not into the future", async () => {
       await expect(
         page.getByRole("link", { name: "Next day" }),
@@ -123,7 +156,7 @@ test.describe
       const calendar = page.getByRole("region", { name: "Calendar" });
       const n = Number(today.slice(8));
       await expect(
-        calendar.getByRole("link", { name: `${n}: 8 meals` }),
+        calendar.getByRole("link", { name: `${n}: 9 meals` }),
       ).toBeVisible();
       // The household was created today, so earlier days aren't expected:
       // yesterday shows its meals with no "not recorded" warning.

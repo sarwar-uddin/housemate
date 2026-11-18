@@ -46,6 +46,13 @@ free tiers that fit three people.
    So nobody ever sees stale balances, and a shared or lost phone holds no
    records. Bump `VERSION` in `sw.js` to clear old caches. Offline meal logging
    with a sync queue is a candidate for later, once the basics are trusted.
+5b. **Meal taps are never lost.** Each change goes into an on-phone outbox
+   (localStorage) at once, is sent half a second after the last tap through a
+   plain `/api/meals` endpoint with `keepalive` (which survives the page
+   closing; sent synchronously in `pagehide`), and is removed from the outbox
+   when the server confirms. Anything left over is re-sent when the meal screen
+   next opens. Saves set absolute numbers, so a re-send is harmless. The
+   endpoint only accepts same-origin requests.
 6. **Push is honest.** In-app notifications are rows in `notifications`.
    Browser push (VAPID Web Push) is a second, optional channel. We record
    whether the push service _accepted_ the message, never claim it was seen.

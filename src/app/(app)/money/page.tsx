@@ -73,6 +73,15 @@ async function Money() {
         )}
       </Link>
       <Link
+        href="/money/close"
+        className="flex h-11 items-center justify-between rounded-lg border px-4 text-base"
+      >
+        <span>Month end</span>
+        <span className="text-sm text-muted-foreground">
+          review and close a month
+        </span>
+      </Link>
+      <Link
         href="/money/history"
         className="flex h-11 items-center justify-between rounded-lg border px-4 text-base"
       >

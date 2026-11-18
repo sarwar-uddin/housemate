@@ -32,15 +32,15 @@ Docs in this folder. Done 2026-11-18.
 9. ✓ **Live month view** (2026-11-19): provisional statement from the engine, with the
    per-line explanation.
 
-## Phase 3 — Payments and settlements
+## Phase 3 — Payments and settlements ✓
 
 10. ✓ **Deposits + payments** (2026-11-19): manager sets monthly deposit targets; contributions, settlements, payouts; confirm/reject;
     reversals.
 11. ✓ **Ledger + settlement suggestions + aging** (2026-11-19).
-12. **Month-end**: review checklist, finalize (transactional snapshot),
+12. ✓ **Month-end** (2026-11-19): review checklist, finalize (transactional snapshot),
     carry-forward, reopen.
 
-## Phase 4 — Dashboard and notifications
+## Phase 4 — Dashboard and notifications ← *we are here*
 
 13. **Dashboard** and **activity log** screens.
 14. **In-app notifications** + preferences.

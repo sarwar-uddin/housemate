@@ -4,7 +4,7 @@ import { Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { clearMeals, saveMeals } from "../actions";
+import { forget, pendingFor, remember } from "../outbox";
 import type { MealEntry, MealPerson } from "../queries";
 
 type Status = "idle" | "saving" | "saved" | "error";
@@ -36,38 +36,111 @@ export function MealDayEditor({
   const pending = useRef(new Map<string, MealEntry | null>());
   const timers = useRef(new Map<string, number>());
 
-  const flush = useCallback(
-    async (memberId: string) => {
-      window.clearTimeout(timers.current.get(memberId));
-      if (!pending.current.has(memberId)) return;
-      const value = pending.current.get(memberId) ?? null;
-      pending.current.delete(memberId);
+  // One request at a time per person, so an older save can't overtake a newer one.
+  const chains = useRef(new Map<string, Promise<void>>());
 
-      const result =
-        value === null
-          ? await clearMeals({ memberId, date })
-          : await saveMeals({ householdId, memberId, date, ...value });
-
-      if (pending.current.has(memberId)) return; // a newer change will report for itself
-      if (result.ok) {
-        saved.current[memberId] = value;
-        setStatus((s) => ({ ...s, [memberId]: "saved" }));
-        setErrors(({ [memberId]: _, ...rest }) => rest);
-      } else {
-        setEntries((e) => ({
-          ...e,
-          [memberId]: saved.current[memberId] ?? null,
-        }));
-        setStatus((s) => ({ ...s, [memberId]: "error" }));
-        setErrors((e) => ({ ...e, [memberId]: result.error }));
+  const send = useCallback(
+    async (
+      memberId: string,
+      value: MealEntry | null,
+    ): Promise<{ ok: true } | { ok: false; error: string }> => {
+      try {
+        const response = await fetch("/api/meals", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          // keepalive: finishes even if the page is closing
+          keepalive: true,
+          body: JSON.stringify(
+            value === null
+              ? { action: "clear", memberId, date }
+              : { action: "save", householdId, memberId, date, ...value },
+          ),
+        });
+        const result = (await response.json()) as
+          | { ok: true }
+          | { ok: false; error: string };
+        // saved, or refused for good (e.g. a finalized month): either way, done
+        if (result.ok || response.status < 500)
+          forget({ householdId, memberId, date, value });
+        return result;
+      } catch {
+        return { ok: false, error: "Not saved: check your connection." };
       }
     },
     [date, householdId],
   );
 
+  const flush = useCallback(
+    (memberId: string, leaving = false) => {
+      window.clearTimeout(timers.current.get(memberId));
+      if (!pending.current.has(memberId)) return;
+      const value = pending.current.get(memberId) ?? null;
+      pending.current.delete(memberId);
+
+      if (leaving) {
+        // The page is closing: start the request right now, inside this event.
+        // Anything scheduled for later (even a promise callback) may never run.
+        void send(memberId, value);
+        return;
+      }
+
+      const previous = chains.current.get(memberId) ?? Promise.resolve();
+      const next = previous.then(async () => {
+        const result = await send(memberId, value);
+        if (pending.current.has(memberId)) return; // a newer change will report for itself
+        if (result.ok) {
+          saved.current[memberId] = value;
+          setStatus((s) => ({ ...s, [memberId]: "saved" }));
+          setErrors(({ [memberId]: _, ...rest }) => rest);
+        } else {
+          setEntries((e) => ({
+            ...e,
+            [memberId]: saved.current[memberId] ?? null,
+          }));
+          setStatus((s) => ({ ...s, [memberId]: "error" }));
+          setErrors((e) => ({ ...e, [memberId]: result.error }));
+        }
+      });
+      chains.current.set(memberId, next);
+    },
+    [send],
+  );
+
+  // Anything left unsaved last time (page closed, connection dropped):
+  // show it if it's for this day, and send it again.
+  useEffect(() => {
+    for (const item of pendingFor(householdId)) {
+      if (item.date === date) {
+        setEntries((e) => ({ ...e, [item.memberId]: item.value }));
+        pending.current.set(item.memberId, item.value);
+        setStatus((s) => ({ ...s, [item.memberId]: "saving" }));
+        flush(item.memberId);
+      } else {
+        void (async () => {
+          const response = await fetch("/api/meals", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(
+              item.value === null
+                ? { action: "clear", memberId: item.memberId, date: item.date }
+                : {
+                    action: "save",
+                    householdId,
+                    memberId: item.memberId,
+                    date: item.date,
+                    ...item.value,
+                  },
+            ),
+          }).catch(() => null);
+          if (response && response.status < 500) forget(item);
+        })();
+      }
+    }
+  }, [date, householdId, flush]);
+
   useEffect(() => {
     const flushAll = () => {
-      for (const id of [...pending.current.keys()]) void flush(id);
+      for (const id of [...pending.current.keys()]) flush(id, true);
     };
     const onHide = () => {
       if (document.visibilityState === "hidden") flushAll();
@@ -85,10 +158,11 @@ export function MealDayEditor({
     setEntries((e) => ({ ...e, [memberId]: next }));
     setStatus((s) => ({ ...s, [memberId]: "saving" }));
     pending.current.set(memberId, next);
+    remember({ householdId, memberId, date, value: next });
     window.clearTimeout(timers.current.get(memberId));
     timers.current.set(
       memberId,
-      window.setTimeout(() => void flush(memberId), SAVE_DELAY_MS),
+      window.setTimeout(() => flush(memberId), SAVE_DELAY_MS),
     );
   };
 

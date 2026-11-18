@@ -24,7 +24,7 @@ export default async function globalSetup() {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(
-      ["anis", "shell", "meals", "spend", "bills", "money", "pay"].map(
+      ["anis", "shell", "meals", "spend", "bills", "money", "pay", "close"].map(
         (name) => ({
           email: `${name}.${run}@test.local`,
           note: "e2e",
