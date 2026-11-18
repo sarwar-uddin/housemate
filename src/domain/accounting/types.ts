@@ -86,6 +86,11 @@ export type PeriodInputs = {
   payments: PaymentInput[];
   /** Provisional only: meal days after this date aren't expected yet. */
   asOf?: string;
+  /**
+   * The household's first day in the app. Meal days before it aren't expected
+   * (a household that starts mid-month isn't asked about days before it existed).
+   */
+  startedOn?: string;
 };
 
 export type IssueCode =

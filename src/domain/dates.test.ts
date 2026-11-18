@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { daysInMonth, isValidDate, monthOf } from "./dates";
+import {
+  addDays,
+  addMonths,
+  dayLabel,
+  daysInMonth,
+  isValidDate,
+  monthLabel,
+  monthOf,
+  todayInDhaka,
+  weekday,
+} from "./dates";
 
 describe("dates", () => {
   it("knows month lengths, including leap years", () => {
@@ -19,5 +29,26 @@ describe("dates", () => {
     expect(isValidDate("2026-13-01")).toBe(false);
     expect(isValidDate("18/11/2026")).toBe(false);
     expect(() => daysInMonth("2026-11-18")).toThrow(RangeError);
+  });
+});
+
+describe("calendar helpers", () => {
+  it("moves across month and year ends", () => {
+    expect(addDays("2026-11-30", 1)).toBe("2026-12-01");
+    expect(addDays("2027-01-01", -1)).toBe("2026-12-31");
+    expect(addMonths("2026-11-01", 2)).toBe("2027-01-01");
+    expect(addMonths("2026-01-01", -1)).toBe("2025-12-01");
+  });
+
+  it("labels days and months without relying on the phone's locale", () => {
+    expect(dayLabel("2026-11-18")).toBe("Wed 18 Nov");
+    expect(monthLabel("2026-11-01")).toBe("November 2026");
+    expect(weekday("2026-11-21")).toBe(6);
+  });
+
+  it("knows today in Dhaka even when the server is in UTC", () => {
+    // 19:30 UTC on the 18th is 01:30 on the 19th in Dhaka
+    expect(todayInDhaka(new Date("2026-11-18T19:30:00Z"))).toBe("2026-11-19");
+    expect(todayInDhaka(new Date("2026-11-18T17:59:59Z"))).toBe("2026-11-18");
   });
 });

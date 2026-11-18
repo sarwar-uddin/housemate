@@ -40,7 +40,7 @@ select is(
   (select status::text from public.household_members where id = tests.member('bina@one.test')),
   'active', 'accepting an invitation makes the person an active member');
 select is(
-  (select count(*)::int from public.period_members), 0,
+  (select count(*)::int from public.period_members where household_id = tests.h('Home One')), 0,
   'no periods exist yet, so nobody was added to one');
 
 select tests.as('anis@one.test');

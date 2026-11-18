@@ -46,7 +46,8 @@ More than one admin is allowed; the household creator is the first.
 5. **Meals**: one screen, today by default; per resident a personal counter and
    a guest counter with big +/− buttons; swipe/arrow date navigation; month
    calendar showing not-recorded / zero / count per day; daily and monthly
-   totals; edits to past days logged.
+   totals; edits to past days logged. Taps save automatically half a second after the
+   last one; the calendar's weeks start on Saturday.
 6. **Payments**: contributions to the fund, settlements between residents,
    fund payouts; method (cash, bKash, Nagad, bank, other), reference;
    pending → confirmed/rejected by the recipient.

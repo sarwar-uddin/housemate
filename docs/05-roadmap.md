@@ -25,7 +25,7 @@ Docs in this folder. Done 2026-11-18.
 5. ✓ **Domain engine first** (2026-11-19, 128 unit tests incl. 7 000 randomised cases; mutation-checked): `money`, `allocate`, meal pool, electricity,
    statement, invariants — fully unit-tested, including the worked example,
    before any UI uses it.
-6. **Meals**: counter screen, calendar, missing-day states, logged edits.
+6. ✓ **Meals** (2026-11-19): counter screen, calendar, missing-day states, logged edits.
 7. **Expenses**: groceries/other with split methods; electricity recharges.
 8. **Recurring bills**: rules with history, monthly instances, actual amount,
    needs-allocation flag.

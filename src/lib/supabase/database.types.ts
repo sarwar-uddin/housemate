@@ -669,6 +669,9 @@ isOneToOne: true
 "can_create_household":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"clear_meal_entry":
+{ Args: { "p_date": string,"p_member_id": string }; Returns: undefined
+                           },
 "create_household":
 { Args: { "p_my_name": string,"p_name": string }; Returns: string
                            },
@@ -682,6 +685,9 @@ isOneToOne: true
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"set_meal_entry":
+{ Args: { "p_date": string,"p_guests": number,"p_household_id": string,"p_member_id": string,"p_personal": number }; Returns: undefined
                            }
           }
           Enums: {

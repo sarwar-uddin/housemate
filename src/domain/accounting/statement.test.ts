@@ -286,6 +286,19 @@ describe("meals", () => {
     ).toEqual(["warning:MISSING_MEAL_RECORDS", "warning:MISSING_MEAL_RECORDS"]);
   });
 
+  it("a household that started mid-month isn't asked about days before it existed", () => {
+    const meals = mealsFor(NOV, { A: 30, B: 30 }).filter(
+      (m) => m.date >= "2026-11-18",
+    );
+    expect(
+      codes(inputs({ members: ab, meals, startedOn: "2026-11-18" })),
+    ).toEqual([]);
+    expect(codes(inputs({ members: ab, meals }))).toEqual([
+      "error:MISSING_MEAL_RECORDS",
+      "error:MISSING_MEAL_RECORDS",
+    ]);
+  });
+
   it("someone not taking part this month isn't expected to record meals", () => {
     const people = members("A", "B");
     (people[1] as (typeof people)[1]).participates = false;

@@ -1,5 +1,6 @@
 import { allocate } from "../allocate";
 import { daysInMonth } from "../dates";
+import { missingDays, unitsOf } from "../meals";
 import { assertPoisha, formatTaka } from "../money";
 import { ageBalance, previousMonth } from "./aging";
 import type {
@@ -208,20 +209,23 @@ export function computeStatement(
       continue;
     }
     seen.add(meal.date);
-    units.set(
-      meal.memberId,
-      (units.get(meal.memberId) ?? 0) + meal.personal + meal.guests,
-    );
+    units.set(meal.memberId, (units.get(meal.memberId) ?? 0) + unitsOf(meal));
   }
 
   // Not recorded is not zero (§3.3): every participant needs every day recorded.
-  const expectedDays =
-    mode === "provisional" && inputs.asOf
-      ? days.filter((d) => d <= (inputs.asOf as string))
-      : days;
+  const expectedDays = days.filter(
+    (d) =>
+      (!inputs.startedOn || d >= inputs.startedOn) &&
+      (mode === "final" || !inputs.asOf || d <= inputs.asOf),
+  );
+  const participantIds = members.filter((m) => m.participates).map((m) => m.id);
+  const missingByMember = missingDays(
+    expectedDays,
+    participantIds,
+    inputs.meals,
+  );
   for (const m of members) {
-    if (!m.participates) continue;
-    const missing = expectedDays.filter((d) => !recorded.get(m.id)?.has(d));
+    const missing = missingByMember.get(m.id) ?? [];
     if (missing.length > 0) {
       monthEnd(
         "MISSING_MEAL_RECORDS",

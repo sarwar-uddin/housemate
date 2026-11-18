@@ -156,7 +156,12 @@ in `sort_order` gets the extra poisha).
 
 **Missing records.** For each resident-day inside their active range, a day is
 `not recorded` (no row), `recorded zero` (row with 0+0), or `recorded`.
-`not recorded` is never treated as zero. Proposed default **[Q-8]**: a period
+`not recorded` is never treated as zero. Days before the household's first day in the
+app (`households.created_at`, Dhaka date) are not expected at all, so a
+household that starts mid-month isn't asked about days before it existed. It is
+deliberately *not* each person's join date: someone who accepts their invite on
+the 20th still ate meals from the 1st, and skipping those days would quietly
+treat them as zero. Proposed default **[Q-8]**: a period
 can't be finalized while any resident-day is unrecorded; the review screen
 offers "mark all remaining days as 0 for X" (one logged action).
 
