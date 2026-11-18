@@ -1,0 +1,55 @@
+# Housemate — Implementation roadmap
+
+Status: **Phase 0 draft, awaiting review.** Work goes one slice at a time; each
+slice ends tested and reviewed before the next starts. "Done" means it works on
+a phone against the real database, not that a screen exists.
+
+## Phase 0 — Discovery and planning ✓
+
+Docs in this folder. Done 2026-11-18.
+
+## Phase 1 — Foundation ← _we are here_
+
+1. **Scaffold**: Next.js + TS strict + Tailwind + shadcn/ui + Biome + Vitest +
+   Playwright; local Supabase in Docker; CI script `pnpm check`.
+2. **Schema and RLS**: all migrations from the schema doc, triggers (period
+   lock, allocation sums, append-only log, immutable confirmed payments),
+   pgTAP isolation tests with two households.
+3. **Auth + household**: sign-in, create household, resident profiles,
+   invite links, claim profile, roles.
+4. **App shell + PWA**: bottom nav, theme, manifest, service worker, install
+   prompt, offline screen.
+
+## Phase 2 — Accounting core
+
+5. **Domain engine first**: `money`, `allocate`, meal pool, electricity,
+   statement, invariants — fully unit-tested, including the worked example,
+   before any UI uses it.
+6. **Meals**: counter screen, calendar, missing-day states, logged edits.
+7. **Expenses**: groceries/other with split methods; electricity recharges.
+8. **Recurring bills**: rules with history, monthly instances, actual amount,
+   needs-allocation flag.
+9. **Live month view**: provisional statement from the engine, with the
+   per-line explanation.
+
+## Phase 3 — Payments and settlements
+
+10. **Deposits + payments**: manager sets monthly deposit targets; contributions, settlements, payouts; confirm/reject;
+    reversals.
+11. **Ledger + settlement suggestions + aging.**
+12. **Month-end**: review checklist, finalize (transactional snapshot),
+    carry-forward, reopen.
+
+## Phase 4 — Dashboard and notifications
+
+13. **Dashboard** and **activity log** screens.
+14. **In-app notifications** + preferences.
+15. **Web Push**: VAPID keys, subscriptions, daily reminder job, honest status.
+    15b. **To-buy list**: items, assign, reminders, mark bought → expense.
+
+## Phase 5 — Quality and deployment
+
+16. Full e2e run on mobile viewport, accessibility pass, Lighthouse PWA.
+17. Deploy (Vercel + Supabase), backups, a short how-to for residents.
+18. **Parallel month**: run one real month alongside the current method and
+    compare before relying on it.
