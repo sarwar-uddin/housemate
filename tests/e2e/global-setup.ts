@@ -36,6 +36,7 @@ export default async function globalSetup() {
         "home",
         "notif",
         "shop",
+        "a11y",
       ].map((name) => ({
         email: `${name}.${run}@test.local`,
         note: "e2e",

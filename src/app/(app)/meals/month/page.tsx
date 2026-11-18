@@ -125,7 +125,6 @@ async function MealMonth({
                 {past ? (
                   <Link
                     href={`/meals?date=${d.date}`}
-                    aria-label={label}
                     className={cn(
                       "flex h-14 flex-col items-center justify-center rounded-lg border text-sm",
                       incomplete &&
@@ -133,19 +132,27 @@ async function MealMonth({
                       d.date === today && "ring-2 ring-primary",
                     )}
                   >
-                    <span className="text-xs text-muted-foreground">{n}</span>
+                    {/* the spoken name starts with the visible day number, then
+                        says in words what the number and "!" mean */}
+                    <span className="text-xs text-muted-foreground">
+                      {n}
+                      <span className="sr-only">
+                        {label.slice(String(n).length)}
+                      </span>
+                    </span>
                     <span
+                      aria-hidden
                       className={cn(
                         "font-medium tabular-nums",
                         incomplete && "text-amber-700 dark:text-amber-400",
                       )}
                     >
                       {d.units ?? "–"}
-                      {incomplete && <span aria-hidden> !</span>}
+                      {incomplete && " !"}
                     </span>
                   </Link>
                 ) : (
-                  <span className="flex h-14 items-start justify-center rounded-lg pt-2 text-xs text-muted-foreground/60">
+                  <span className="flex h-14 items-start justify-center rounded-lg pt-2 text-xs text-muted-foreground">
                     {n}
                     <span className="sr-only"> not yet</span>
                   </span>

@@ -136,4 +136,15 @@ test.describe
       expect(cached.filter((p) => !allowed(p))).toEqual([]);
       expect(cached).toContain("/offline");
     });
+
+    test("every response carries the basic security headers", async ({
+      request,
+    }) => {
+      const res = await request.get("/sign-in");
+      const h = res.headers();
+      expect(h["x-content-type-options"]).toBe("nosniff");
+      expect(h["x-frame-options"]).toBe("DENY");
+      expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+      expect(h["permissions-policy"]).toContain("camera=()");
+    });
   });

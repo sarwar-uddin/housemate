@@ -156,13 +156,15 @@ test.describe
       const calendar = page.getByRole("region", { name: "Calendar" });
       const n = Number(today.slice(8));
       await expect(
-        calendar.getByRole("link", { name: `${n}: 9 meals` }),
+        calendar.getByRole("link", { name: new RegExp(`^${n} ?: 9 meals$`) }),
       ).toBeVisible();
       // The household was created today, so earlier days aren't expected:
       // yesterday shows its meals with no "not recorded" warning.
       if (n > 1) {
         await expect(
-          calendar.getByRole("link", { name: `${n - 1}: 1 meal` }),
+          calendar.getByRole("link", {
+            name: new RegExp(`^${n - 1} ?: 1 meal$`),
+          }),
         ).toBeVisible();
       }
       const totals = page.getByRole("region", { name: /totals$/ });

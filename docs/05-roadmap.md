@@ -47,9 +47,9 @@ Docs in this folder. Done 2026-11-18.
 15. ✓ **Web Push** (2026-11-19): VAPID keys, subscriptions, daily reminder job, honest status.
     15b. ✓ **To-buy list** (2026-11-19): items, assign, reminders, mark bought → expense.
 
-## Phase 5 — Quality and deployment ← *we are here*
+## Phase 5 — Quality and deployment ← _we are here_
 
-16. Full e2e run on mobile viewport, accessibility pass, Lighthouse PWA.
+16. ✓ Full e2e run on mobile viewport, accessibility pass (axe, every screen, light + dark), Lighthouse, security headers, resident guide (2026-11-19).
 17. Deploy (Vercel + Supabase), backups, a short how-to for residents.
 18. **Parallel month**: run one real month alongside the current method and
     compare before relying on it.

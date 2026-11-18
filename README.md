@@ -5,9 +5,11 @@ electricity, groceries split by daily meal counts, contributions, settlements
 and monthly carry-forward of unpaid balances. Currency BDT, timezone
 Asia/Dhaka.
 
-Status: **Phase 1 (foundation) done.** Setup; schema, security and invite-only
-sign-up; sign-in, household creation and invitations; app shell (five tabs,
-light/dark) and installable PWA. Next: the accounting engine.
+Status: **built and tested locally; ready to deploy.** Everything in the
+MVP works end to end on a local Supabase: invite-only sign-in, meals, expenses,
+bills, deposits and payments, live balances, month end, notifications (in-app
+and phone), the to-buy list. Deployment needs accounts: see
+[docs/08-deployment.md](docs/08-deployment.md).
 
 ## Develop
 
@@ -44,3 +46,5 @@ address in a private window. Email + password sign-in only exists while
 4. [Architecture](docs/04-architecture.md)
 5. [Roadmap](docs/05-roadmap.md)
 6. [Open questions](docs/06-open-questions.md): decisions made and defaults in force
+7. [How to use it](docs/07-how-to.md): a plain guide for residents
+8. [Going live](docs/08-deployment.md): the deployment checklist

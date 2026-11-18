@@ -357,7 +357,7 @@ export function ExpenseForm({
           )}
         </fieldset>
       ) : (
-        <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+        <p className="rounded-lg bg-muted p-3 text-sm text-foreground">
           {v.kind === "groceries"
             ? "Groceries are shared by meals: at the end of the month, each person pays for the meals they and their guests ate."
             : "Electricity is shared equally: all of this month's recharges are added up and split between everyone at the end of the month."}
