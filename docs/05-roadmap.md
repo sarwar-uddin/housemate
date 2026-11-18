@@ -29,7 +29,7 @@ Docs in this folder. Done 2026-11-18.
 7. ✓ **Expenses** (2026-11-19; rent and other recurring bills come in slice 8): groceries/other with split methods; electricity recharges.
 8. ✓ **Recurring bills** (2026-11-19): rules with history, monthly instances, actual amount,
    needs-allocation flag.
-9. **Live month view**: provisional statement from the engine, with the
+9. ✓ **Live month view** (2026-11-19): provisional statement from the engine, with the
    per-line explanation.
 
 ## Phase 3 — Payments and settlements
