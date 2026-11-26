@@ -267,19 +267,19 @@ async function Home() {
           The household
         </h2>
         <div className="flex flex-col gap-4 rounded-xl border p-4 text-sm">
-          <dl className="flex items-end justify-between gap-3">
-            <div>
+          <div className="flex items-end justify-between gap-3">
+            <dl>
               <dt className="text-muted-foreground">Cost per meal</dt>
               <dd className="text-lg font-semibold tabular-nums">
                 {statement?.totals.costPerMeal
                   ? formatTaka(statement.totals.costPerMeal)
                   : "–"}
               </dd>
-            </div>
+            </dl>
             <Link href="/meals/month" className="text-primary">
               See the trend →
             </Link>
-          </dl>
+          </div>
           <DepositsProgress
             targets={deposits.targets}
             payments={payments}
