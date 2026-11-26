@@ -14,6 +14,7 @@ import {
 import { monthSummary } from "@/domain/meals";
 import { cn } from "@/lib/utils";
 import { requireMembership } from "@/modules/households/queries";
+import { MealRate } from "@/modules/insights/components/meal-rate";
 import { getMealMonth } from "@/modules/meals/queries";
 
 export default function MealMonthPage({
@@ -218,6 +219,7 @@ async function MealMonth({
           . The cost per meal appears once groceries are being recorded.
         </p>
       </section>
+      <MealRate householdId={me.householdId} />
     </>
   );
 }

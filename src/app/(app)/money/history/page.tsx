@@ -11,6 +11,7 @@ import {
 } from "@/modules/accounting/explain";
 import { loadHistory } from "@/modules/accounting/queries";
 import { requireMembership } from "@/modules/households/queries";
+import { BalanceTrend } from "@/modules/insights/components/balance-trend";
 
 export default function HistoryPage() {
   return (
@@ -36,6 +37,7 @@ async function History() {
         Each month: what you started with, your share, what you put in, and
         where you ended up. Whatever is left moves to the next month.
       </p>
+      <BalanceTrend history={history} memberId={me.memberId} />
       {months.length === 0 && (
         <p className="text-muted-foreground">Nothing yet.</p>
       )}

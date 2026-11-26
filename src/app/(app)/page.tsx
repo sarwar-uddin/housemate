@@ -18,14 +18,14 @@ import {
   monthOf,
   todayInDhaka,
 } from "@/domain/dates";
-import { depositStatus } from "@/domain/deposits";
+import { depositProgress } from "@/domain/insights";
 import { formatTaka } from "@/domain/money";
-import { cn } from "@/lib/utils";
-import { balanceSentence } from "@/modules/accounting/explain";
 import { loadHistory } from "@/modules/accounting/queries";
 import { getActivity } from "@/modules/activity/queries";
 import { getBillInstances, getBills } from "@/modules/bills/queries";
 import { requireMembership } from "@/modules/households/queries";
+import { DepositsProgress } from "@/modules/insights/components/deposits-progress";
+import { HomeSummary } from "@/modules/insights/components/home-summary";
 import { getMealDay } from "@/modules/meals/queries";
 import {
   getDepositTargets,
@@ -108,16 +108,9 @@ async function Home() {
       ? history.find((h) => h.month < month && !h.finalized)?.month
       : undefined;
 
-  const depositLines = depositStatus(
-    deposits.targets,
-    payments
-      .filter(
-        (p) => p.kind === "contribution" && p.status === "confirmed" && p.from,
-      )
-      .map((p) => ({ memberId: p.from as string, amount: p.amount })),
-  );
+  // confirmed deposits only; an undone deposit doesn't count
+  const depositLines = depositProgress(deposits.targets, payments);
   const myDeposit = depositLines.find((d) => d.memberId === me.memberId);
-  const depositsPaid = depositLines.filter((d) => d.remaining === 0).length;
 
   const billsDue = bills
     .filter((b) => b.active && ruleFor(b.rules, month) && !recorded.has(b.id))
@@ -209,16 +202,16 @@ async function Home() {
         aria-label="Your month"
         className="flex flex-col gap-2 rounded-xl border p-4"
       >
-        <p className="text-sm text-muted-foreground">So far this month</p>
-        <p
-          className={cn(
-            "text-2xl font-semibold",
-            mine && mine.closing < 0 && "text-amber-700 dark:text-amber-400",
-            mine && mine.closing > 0 && "text-primary",
-          )}
-        >
-          {mine ? balanceSentence(mine.closing) : "No numbers yet"}
-        </p>
+        <HomeSummary
+          history={history}
+          memberId={me.memberId}
+          closing={mine ? mine.closing : null}
+          spent={
+            statement
+              ? statement.totals.expenses + statement.setAsideAmount
+              : null
+          }
+        />
         {mine && (
           <p className="text-sm text-muted-foreground">
             Your share {formatTaka(mine.obligation)} · you've put in{" "}
@@ -273,45 +266,26 @@ async function Home() {
         <h2 id="household" className="font-medium">
           The household
         </h2>
-        <dl className="grid grid-cols-2 gap-3 rounded-xl border p-4 text-sm">
-          <div>
-            <dt className="text-muted-foreground">Spent this month</dt>
-            <dd className="text-lg font-semibold tabular-nums">
-              {statement
-                ? formatTaka(
-                    statement.totals.expenses + statement.setAsideAmount,
-                  )
-                : "–"}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Cost per meal</dt>
-            <dd className="text-lg font-semibold tabular-nums">
-              {statement?.totals.costPerMeal
-                ? formatTaka(statement.totals.costPerMeal)
-                : "–"}
-            </dd>
-          </div>
-          {depositLines.length > 0 && (
-            <div className="col-span-2">
-              <dt className="text-muted-foreground">Deposits</dt>
-              <dd>
-                {depositsPaid} of {depositLines.length} paid in full
-                {depositLines
-                  .filter((d) => d.remaining > 0)
-                  .map((d) => (
-                    <span
-                      key={d.memberId}
-                      className="block text-muted-foreground"
-                    >
-                      {result?.memberNames.get(d.memberId)}:{" "}
-                      {formatTaka(d.remaining)} to go
-                    </span>
-                  ))}
+        <div className="flex flex-col gap-4 rounded-xl border p-4 text-sm">
+          <div className="flex items-end justify-between gap-3">
+            <dl>
+              <dt className="text-muted-foreground">Cost per meal</dt>
+              <dd className="text-lg font-semibold tabular-nums">
+                {statement?.totals.costPerMeal
+                  ? formatTaka(statement.totals.costPerMeal)
+                  : "–"}
               </dd>
-            </div>
-          )}
-        </dl>
+            </dl>
+            <Link href="/meals/month" className="text-primary">
+              See the trend →
+            </Link>
+          </div>
+          <DepositsProgress
+            targets={deposits.targets}
+            payments={payments}
+            names={result?.memberNames}
+          />
+        </div>
       </section>
 
       <section aria-labelledby="recent" className="flex flex-col gap-2">
