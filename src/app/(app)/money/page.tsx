@@ -16,6 +16,7 @@ import {
 } from "@/modules/accounting/explain";
 import { loadMonth } from "@/modules/accounting/queries";
 import { requireMembership } from "@/modules/households/queries";
+import { SpendingCard } from "@/modules/insights/components/spending-card";
 import {
   getDepositTargets,
   getPayments,
@@ -375,6 +376,8 @@ async function Money() {
           </div>
         </dl>
       </section>
+
+      <SpendingCard householdId={me.householdId} month={month} />
 
       {warnings.length > 0 && (
         <section aria-labelledby="not-counted" className="flex flex-col gap-2">
