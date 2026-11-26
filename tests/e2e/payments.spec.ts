@@ -108,4 +108,48 @@ test.describe
       await bina.goto("/money");
       await expect(balance(bina)).toContainText("You're settled");
     });
+
+    test("a waiting payment is edited; a confirmed one is fixed in one step", async () => {
+      await bina.goto("/money/pay");
+      await bina.getByLabel("Amount (৳)").fill("1000");
+      await bina.getByRole("button", { name: "Record payment" }).click();
+      await expect(bina).toHaveURL(/\/money\/payments$/);
+      const waiting = bina.getByRole("listitem", {
+        name: "Bina put ৳1,000 into the fund",
+      });
+      await waiting.getByRole("button", { name: "Edit" }).click();
+      await waiting.getByLabel("Amount (৳)").fill("1200");
+      await waiting.getByRole("button", { name: "Save the fix" }).click();
+      await expect(bina.getByText("Payment changed")).toBeVisible();
+      await expect(
+        bina.getByRole("listitem", { name: "Bina put ৳1,200 into the fund" }),
+      ).toContainText("waiting for pay (the Manager)");
+
+      await manager.goto("/money/payments");
+      await manager
+        .getByRole("region", { name: "Waiting for you to confirm" })
+        .getByRole("button", { name: "Confirm received" })
+        .click();
+      await expect(
+        manager.getByRole("region", { name: "Waiting for you to confirm" }),
+      ).toHaveCount(0);
+
+      await bina.goto("/money/payments");
+      const confirmed = bina.getByRole("listitem", {
+        name: "Bina put ৳1,200 into the fund",
+      });
+      await confirmed
+        .getByRole("button", { name: "Fix date or amount" })
+        .click();
+      await confirmed.getByLabel("Amount (৳)").fill("1500");
+      await confirmed.getByRole("button", { name: "Save the fix" }).click();
+      await expect(bina.getByText("Payment fixed")).toBeVisible();
+      await expect(confirmed).toContainText("undone");
+      await expect(
+        bina.getByRole("listitem", { name: "The fund paid Bina ৳1,200" }),
+      ).toContainText("Confirmed");
+      await expect(
+        bina.getByRole("listitem", { name: "Bina put ৳1,500 into the fund" }),
+      ).toContainText("waiting for pay (the Manager)");
+    });
   });

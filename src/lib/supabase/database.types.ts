@@ -384,7 +384,7 @@ isOneToOne: false
     },{
       foreignKeyName: "payments_reversal_of_id_fkey"
       columns: ["reversal_of_id"]
-isOneToOne: true
+isOneToOne: false
       referencedRelation: "payments"
       referencedColumns: ["id"]
     }
@@ -678,6 +678,9 @@ isOneToOne: true
 "clear_meal_entry":
 { Args: { "p_date": string,"p_member_id": string }; Returns: undefined
                            },
+"correct_payment":
+{ Args: { "p_amount": number,"p_description"?: string,"p_method": Database["public"]['Enums']["payment_method"],"p_paid_on": string,"p_payment_id": string,"p_reference"?: string }; Returns: string
+                           },
 "create_expense":
 { Args: { "p_amount": number,"p_category_id": string,"p_description": string,"p_expense_date": string,"p_household_id": string,"p_method": Database["public"]['Enums']["allocation_method"],"p_notes"?: string,"p_paid_by"?: string,"p_payer_type": Database["public"]['Enums']["payer_type"],"p_reference"?: string,"p_shares": Json }; Returns: string
                            },
@@ -686,6 +689,9 @@ isOneToOne: true
                            },
 "decide_payment":
 { Args: { "p_confirm": boolean,"p_payment_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"edit_payment":
+{ Args: { "p_amount": number,"p_description"?: string,"p_method": Database["public"]['Enums']["payment_method"],"p_paid_on": string,"p_payment_id": string,"p_reference"?: string }; Returns: undefined
                            },
 "fill_missing_meals":
 { Args: { "p_from": string,"p_household_id": string,"p_member_id": string,"p_to": string }; Returns: number

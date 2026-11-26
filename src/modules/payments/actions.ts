@@ -115,6 +115,61 @@ export async function reversePayment(
   return {};
 }
 
+const fixSchema = z.object({
+  paymentId: z.uuid(),
+  amount: z.string().max(30),
+  paidOn: z.string().refine(isValidDate, "Choose the date."),
+  method: z.enum(["cash", "bkash", "nagad", "bank", "other"]),
+  reference: z.string().trim().max(100).default(""),
+  description: z.string().trim().max(200).default(""),
+});
+
+/**
+ * Fix a payment's date, amount or details. A payment still waiting to be
+ * confirmed is edited in place; a confirmed one is undone and recorded again
+ * correctly, in one step (correct_payment).
+ */
+export async function fixPayment(
+  input: unknown,
+  mode: "edit" | "correct",
+): Promise<Result> {
+  await getCurrentUser();
+  const parsed = fixSchema.safeParse(input);
+  if (!parsed.success)
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Please check the form.",
+    };
+  const v = parsed.data;
+  const amount = parseTaka(v.amount);
+  if (!amount.ok) return { ok: false, error: amount.error };
+  if (amount.poisha === 0)
+    return { ok: false, error: "The amount can't be zero." };
+  if (v.paidOn > todayInDhaka())
+    return { ok: false, error: "The date can't be in the future." };
+  const args = {
+    p_payment_id: v.paymentId,
+    p_amount: amount.poisha,
+    p_paid_on: v.paidOn,
+    p_method: v.method,
+    p_reference: v.reference,
+    p_description: v.description,
+  };
+  const supabase = await createClient();
+  const { error } =
+    mode === "edit"
+      ? await supabase.rpc("edit_payment", args)
+      : await supabase.rpc("correct_payment", args);
+  if (error) {
+    if (error.code === "23505")
+      return { ok: false, error: "This payment has already been undone." };
+    return { ok: false, error: friendlyError(error) };
+  }
+  refresh();
+  kickPush();
+  return { ok: true };
+}
+
 const depositsSchema = z.object({
   householdId: z.uuid(),
   month: z.string().refine((m) => isValidDate(m) && m.endsWith("-01")),

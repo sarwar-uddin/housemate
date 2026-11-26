@@ -11,12 +11,14 @@ import {
   todayInDhaka,
 } from "@/domain/dates";
 import { cn } from "@/lib/utils";
+import { getCurrentUser } from "@/modules/auth/session";
 import { getExpenseFormData } from "@/modules/expenses/queries";
 import { requireMembership } from "@/modules/households/queries";
 import {
   DecideForm,
   ReverseForm,
 } from "@/modules/payments/components/decide-form";
+import { FixPaymentForm } from "@/modules/payments/components/fix-form";
 import {
   decidedBy,
   METHOD_LABEL,
@@ -56,10 +58,18 @@ async function Payments({
   const requested = typeof m === "string" ? `${m}-01` : "";
   const month =
     isValidDate(requested) && requested <= thisMonth ? requested : thisMonth;
-  const [payments, form] = await Promise.all([
+  const [payments, form, user] = await Promise.all([
     getPayments(me.householdId, month),
     getExpenseFormData(me.householdId),
+    getCurrentUser(),
   ]);
+  const today = todayInDhaka();
+  // A waiting payment can be edited by whoever recorded it, or an admin
+  // (the payments trigger enforces the same).
+  const canEdit = (p: (typeof payments)[number]) =>
+    p.status === "pending" &&
+    !p.reversalOf &&
+    (p.createdBy === user.id || me.role === "admin");
   const names = new Map(form.residents.map((r) => [r.id, r.name]));
   const canDecideDeposits = me.isManager || me.role === "admin";
   const mineToDecide = (p: (typeof payments)[number]) =>
@@ -128,6 +138,14 @@ async function Payments({
                   </p>
                 </div>
                 <DecideForm paymentId={p.id} />
+                {canEdit(p) && (
+                  <FixPaymentForm
+                    payment={p}
+                    mode="edit"
+                    today={today}
+                    confirmer={decidedBy(p, names, form.managerName)}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -196,6 +214,22 @@ async function Payments({
                     {p.undo === "confirmed" && " · undone"}
                     {p.undo === "pending" && " · undo waiting to be confirmed"}
                   </p>
+                  {canEdit(p) && (
+                    <FixPaymentForm
+                      payment={p}
+                      mode="edit"
+                      today={today}
+                      confirmer={decidedBy(p, names, form.managerName)}
+                    />
+                  )}
+                  {canReverse && (
+                    <FixPaymentForm
+                      payment={p}
+                      mode="correct"
+                      today={today}
+                      confirmer={decidedBy(p, names, form.managerName)}
+                    />
+                  )}
                   {canReverse && (
                     <ReverseForm
                       paymentId={p.id}

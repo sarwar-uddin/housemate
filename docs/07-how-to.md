@@ -61,11 +61,17 @@ split that month by hand.
   and every line of how it was worked out.
 - **How to settle up** tells each person exactly what to do. **Record it**
   fills the payment in for you.
-- A confirmed payment can't be edited. If it was wrong, **Undo this
-  payment** records the same amount going back the other way; the original
-  stays on the list marked "undone". If you're the one
-  getting the money back, it counts straight away; otherwise the receiver
-  confirms it. If a reversal gets rejected, the payment can be reversed again.
+- Wrong date or amount? On **Payments**:
+  - Still **Waiting**: whoever recorded it (or an admin) taps **Edit** and
+    changes it.
+  - Already **Confirmed**: tap **Fix date or amount**. Housemate undoes the
+    old one and records the fixed one in one go; the fixed one is confirmed
+    like any new payment.
+- Recorded something that shouldn't exist at all? **Undo this payment**
+  records the same amount going back the other way; the original stays on
+  the list marked "undone". If you're the one getting the money back, it
+  counts straight away; otherwise they confirm it. If an undo gets rejected,
+  the payment can be undone again.
 
 Every button says what it's doing ("Saving…") and every save ends with either
 a short confirmation at the bottom of the screen or a message saying what went

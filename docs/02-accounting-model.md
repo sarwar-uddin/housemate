@@ -28,7 +28,9 @@ rule here must have a unit test.
    The snapshot records the engine version that produced it.
 5. **Nothing financial is silently changed or deleted.** Edits in an open month
    are logged with before/after values. Removals are _voids_ (kept, marked, with
-   a reason). A confirmed payment can't be edited, only reversed.
+   a reason). A confirmed payment can't be edited, only reversed (the app
+   calls it "undo"); "fix" reverses it and records the corrected one in one
+   transaction (`correct_payment`).
 
 ## 2. Parties
 
