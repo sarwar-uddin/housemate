@@ -125,8 +125,9 @@ async function Payments({
             {waiting.map((p) => (
               <li
                 key={p.id}
+                id={`payment-${p.id}`}
                 aria-label={paymentSentence(p, names)}
-                className="flex flex-col gap-3 rounded-xl border border-primary/50 p-4"
+                className="flex scroll-mt-4 flex-col gap-3 rounded-xl border border-primary/50 p-4 target:bg-primary/10"
               >
                 <div>
                   <p className="font-medium">{paymentSentence(p, names)}</p>
@@ -177,8 +178,9 @@ async function Payments({
               return (
                 <li
                   key={p.id}
+                  id={`payment-${p.id}`}
                   aria-label={paymentSentence(p, names)}
-                  className="flex flex-col gap-2 p-4"
+                  className="flex scroll-mt-4 flex-col gap-2 p-4 target:bg-primary/10"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <p

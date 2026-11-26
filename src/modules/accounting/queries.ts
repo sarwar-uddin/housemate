@@ -15,6 +15,12 @@ import { createClient } from "@/lib/supabase/server";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
+export type RecordDetail = {
+  kind: "expense" | "payment";
+  date: string;
+  note: string | null;
+};
+
 export type MonthResult =
   | {
       ok: true;
@@ -24,6 +30,8 @@ export type MonthResult =
       openingIsEstimate: boolean;
       expenseNames: Map<string, string>;
       paymentNames: Map<string, string>;
+      /** when each expense/payment happened, and its note: tells same-named lines apart */
+      details: Map<string, RecordDetail>;
       memberNames: Map<string, string>;
     }
   | { ok: false; issues: Issue[]; memberNames: Map<string, string> };
@@ -77,7 +85,7 @@ async function monthData(db: Db, householdId: string, month: string) {
     db
       .from("expenses")
       .select(
-        "id, description, amount, payer_type, paid_by_member_id, allocation_method, needs_allocation, voided_at, category:expense_categories(kind), allocations:expense_allocations(member_id, amount)",
+        "id, description, expense_date, amount, payer_type, paid_by_member_id, allocation_method, needs_allocation, voided_at, category:expense_categories(kind), allocations:expense_allocations(member_id, amount)",
       )
       .eq("household_id", householdId)
       .gte("expense_date", month)
@@ -91,7 +99,7 @@ async function monthData(db: Db, householdId: string, month: string) {
     db
       .from("payments")
       .select(
-        "id, kind, from_member_id, to_member_id, amount, status, description",
+        "id, kind, from_member_id, to_member_id, amount, status, description, paid_on",
       )
       .eq("household_id", householdId)
       .gte("paid_on", month)
@@ -279,6 +287,22 @@ export async function loadHistory(
         openingIsEstimate,
         memberNames,
         expenseNames: new Map(data.expenses.map((e) => [e.id, e.description])),
+        details: new Map<string, RecordDetail>([
+          ...data.expenses.map(
+            (e) =>
+              [
+                e.id,
+                { kind: "expense", date: e.expense_date, note: null },
+              ] as const,
+          ),
+          ...data.payments.map(
+            (p) =>
+              [
+                p.id,
+                { kind: "payment", date: p.paid_on, note: p.description },
+              ] as const,
+          ),
+        ]),
         paymentNames: new Map(
           data.payments.map((p) => [
             p.id,

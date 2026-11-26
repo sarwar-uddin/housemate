@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { guardForm } from "@/lib/safe-action";
 import { type FormState, inviteMember } from "../actions";
 
-const invite = guardForm<FormState>(inviteMember, (_f, s) => s.message);
+// success is the inline message below, so no toast
+const invite = guardForm<FormState>(inviteMember);
 
 export function InviteForm({ householdId }: { householdId: string }) {
   const [state, action, pending] = useActionState(invite, {});

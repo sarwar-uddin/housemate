@@ -59,7 +59,16 @@ test.describe
 
       await bina.goto("/money");
       await expect(balance(bina)).toContainText("You're owed ৳9,000");
-      await expect(balance(bina)).toContainText("Deposit into the fund+৳9,000");
+      await expect(balance(bina)).toContainText(
+        /Deposit into the fund · \d{1,2} [A-Z][a-z]{2}\+৳9,000/,
+      );
+      // the line opens that payment in the list
+      await expect(
+        balance(bina).getByRole("link", { name: /Deposit into the fund/ }),
+      ).toHaveAttribute(
+        "href",
+        /^\/money\/payments\?m=\d{4}-\d{2}#payment-[0-9a-f-]{36}$/,
+      );
       await expect(deposits(bina)).toContainText("৳9,000 of ৳9,000 paid");
     });
 

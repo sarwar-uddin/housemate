@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Loading, Page } from "@/components/page";
+import type { Entry } from "@/domain/accounting/types";
 import { dayLabel, monthLabel, monthOf, todayInDhaka } from "@/domain/dates";
 import { depositStatus } from "@/domain/deposits";
 import { formatTaka } from "@/domain/money";
@@ -14,13 +15,74 @@ import {
   issueLine,
   suggestionSentence,
 } from "@/modules/accounting/explain";
-import { loadMonth } from "@/modules/accounting/queries";
+import { loadMonth, type RecordDetail } from "@/modules/accounting/queries";
 import { requireMembership } from "@/modules/households/queries";
+import { paymentNote } from "@/modules/payments/labels";
 import {
   getDepositTargets,
   getPayments,
   getWaitingForMe,
 } from "@/modules/payments/queries";
+
+/** The expense or payment behind a balance line, if it has one. */
+function recordDetail(
+  e: Entry,
+  details: Map<string, RecordDetail>,
+): (RecordDetail & { id: string }) | null {
+  const id =
+    e.type === "payment"
+      ? e.paymentId
+      : e.type === "expense_share" || e.type === "expense_paid"
+        ? e.expenseId
+        : null;
+  const d = id ? details.get(id) : undefined;
+  return id && d ? { ...d, id } : null;
+}
+
+/**
+ * One balance line's words: what it is, then when and the note, so two
+ * "Deposit into the fund" lines can be told apart. Links to the record.
+ */
+function EntryText({
+  label,
+  detail,
+  crossed,
+}: {
+  label: string;
+  detail: (RecordDetail & { id: string }) | null;
+  crossed: boolean;
+}) {
+  const note = detail?.kind === "payment" ? paymentNote(detail.note) : null;
+  const text = (
+    <>
+      <span className={cn(crossed && "line-through")}>{label}</span>
+      {detail && (
+        <span className="text-xs">
+          {" · "}
+          {shortDay(detail.date)}
+          {note && ` · ${note}`}
+        </span>
+      )}
+      {crossed && " · undone"}
+    </>
+  );
+  if (!detail) return <span className="text-muted-foreground">{text}</span>;
+  const href =
+    detail.kind === "expense"
+      ? `/expenses/${detail.id}`
+      : `/money/payments?m=${detail.date.slice(0, 7)}#payment-${detail.id}`;
+  return (
+    <Link
+      href={href}
+      className="text-muted-foreground underline-offset-4 hover:underline"
+    >
+      {text}
+    </Link>
+  );
+}
+
+/** "19 Nov" */
+const shortDay = (date: string) => dayLabel(date).split(" ").slice(1).join(" ");
 
 export default function MoneyPage() {
   return (
@@ -231,12 +293,11 @@ async function Money() {
                 const crossed = e.type === "payment" && undone.has(e.paymentId);
                 return (
                   <li key={entryKey(e)} className="flex justify-between gap-3">
-                    <span className="text-muted-foreground">
-                      <span className={cn(crossed && "line-through")}>
-                        {entryLabel(e, s, names)}
-                      </span>
-                      {crossed && " · undone"}
-                    </span>
+                    <EntryText
+                      label={entryLabel(e, s, names)}
+                      detail={recordDetail(e, result.details)}
+                      crossed={crossed}
+                    />
                     <span
                       className={cn(
                         "shrink-0 tabular-nums",

@@ -59,6 +59,8 @@ test.describe
       await expect(
         bina.getByLabel("When your payment is confirmed or rejected"),
       ).not.toBeChecked();
+      // wait for the save to land before reloading
+      await expect(bina.getByText("Turned off")).toBeVisible();
       await bina.reload();
       await expect(
         bina.getByLabel("When your payment is confirmed or rejected"),

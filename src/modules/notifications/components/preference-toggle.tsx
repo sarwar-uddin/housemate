@@ -27,8 +27,9 @@ export function PreferenceToggle({
           const next = e.target.checked;
           setOn(next);
           start(async () => {
-            const result = await guardCall(() =>
-              setPreference({ type, inApp: next }),
+            const result = await guardCall(
+              () => setPreference({ type, inApp: next }),
+              next ? "Turned on" : "Turned off",
             );
             if (!result.ok) setOn(!next);
           });

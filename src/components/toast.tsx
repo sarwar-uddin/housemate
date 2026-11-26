@@ -43,6 +43,8 @@ export function Toaster() {
     () => null,
   );
   return (
+    // The live region announces each toast; no role on the toast itself, so it
+    // doesn't compete with the form's own inline status or alert.
     <div
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-height,0px)+1rem)] z-50 flex justify-center px-4"
@@ -51,7 +53,6 @@ export function Toaster() {
         <button
           key={t.id}
           type="button"
-          role={t.kind === "error" ? "alert" : "status"}
           onClick={dismiss}
           className={cn(
             "pointer-events-auto max-w-md rounded-xl px-4 py-3 text-left text-sm shadow-lg",

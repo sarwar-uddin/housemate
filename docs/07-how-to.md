@@ -58,7 +58,9 @@ split that month by hand.
   once the Manager taps **Confirm received**.
 - Paid someone directly? **Record a payment → I paid someone**. They confirm it.
 - **Money** shows your balance in words ("You owe ৳480", "You're owed ৳840")
-  and every line of how it was worked out.
+  and every line of how it was worked out. Each line shows its date and note
+  ("Deposit into the fund · 5 Nov · Fridge"); tap it to open that payment or
+  expense. An undone payment shows crossed out.
 - **How to settle up** tells each person exactly what to do. **Record it**
   fills the payment in for you.
 - Wrong date or amount? On **Payments**:

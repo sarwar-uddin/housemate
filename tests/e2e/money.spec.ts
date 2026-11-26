@@ -59,7 +59,13 @@ test.describe
       const mine = me.getByRole("region", { name: "Your balance" });
       // 300 − 2 meals × 100 − 50 electricity = +50
       await expect(mine).toContainText("You're owed ৳50");
-      await expect(mine).toContainText("You paid for Groceries+৳300");
+      // each line says when it happened, and links to the expense
+      await expect(mine).toContainText(
+        /You paid for Groceries · \d{1,2} [A-Z][a-z]{2}\+৳300/,
+      );
+      await expect(
+        mine.getByRole("link", { name: /You paid for Groceries/ }),
+      ).toHaveAttribute("href", /^\/expenses\/[0-9a-f-]{36}$/);
       await expect(mine).toContainText("Your 2 meals at about ৳100 each−৳200");
       await expect(mine).toContainText("Your share of electricity−৳50");
       await expect(me.getByText("owes ৳150")).toBeVisible();
