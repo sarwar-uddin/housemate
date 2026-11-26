@@ -42,11 +42,26 @@ async function Money() {
     getPayments(me.householdId, month),
     getWaitingForMe(me.householdId, me.memberId, canRunFund),
   ]);
+  // A confirmed reversal and the payment it undoes cancel out. When both are
+  // in this month, show the original crossed out and leave the payback off.
+  const undone = new Set<string>();
+  const paybacks = new Set<string>(); // reversals whose original is this month
+  const inMonth = new Set(payments.map((p) => p.id));
+  for (const p of payments) {
+    if (p.reversalOf && p.status === "confirmed") {
+      undone.add(p.reversalOf);
+      if (inMonth.has(p.reversalOf)) paybacks.add(p.id);
+    }
+  }
   const depositLines = depositStatus(
     deposits.targets,
     payments
       .filter(
-        (p) => p.kind === "contribution" && p.status === "confirmed" && p.from,
+        (p) =>
+          p.kind === "contribution" &&
+          p.status === "confirmed" &&
+          !undone.has(p.id) &&
+          p.from,
       )
       .map((p) => ({ memberId: p.from as string, amount: p.amount })),
   );
@@ -208,22 +223,33 @@ async function Money() {
             {balanceSentence(mine.closing)}
           </p>
           <ul className="flex flex-col gap-2 text-sm">
-            {mine.entries.map((e) => (
-              <li key={entryKey(e)} className="flex justify-between gap-3">
-                <span className="text-muted-foreground">
-                  {entryLabel(e, s, names)}
-                </span>
-                <span
-                  className={cn(
-                    "shrink-0 tabular-nums",
-                    e.amount > 0 && "text-primary",
-                  )}
-                >
-                  {e.amount > 0 ? "+" : ""}
-                  {formatTaka(e.amount)}
-                </span>
-              </li>
-            ))}
+            {mine.entries
+              .filter(
+                (e) => !(e.type === "payment" && paybacks.has(e.paymentId)),
+              )
+              .map((e) => {
+                const crossed = e.type === "payment" && undone.has(e.paymentId);
+                return (
+                  <li key={entryKey(e)} className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">
+                      <span className={cn(crossed && "line-through")}>
+                        {entryLabel(e, s, names)}
+                      </span>
+                      {crossed && " · undone"}
+                    </span>
+                    <span
+                      className={cn(
+                        "shrink-0 tabular-nums",
+                        e.amount > 0 && !crossed && "text-primary",
+                        crossed && "text-muted-foreground line-through",
+                      )}
+                    >
+                      {e.amount > 0 ? "+" : ""}
+                      {formatTaka(e.amount)}
+                    </span>
+                  </li>
+                );
+              })}
             {mine.entries.length === 0 && (
               <li className="text-muted-foreground">Nothing yet this month.</li>
             )}
