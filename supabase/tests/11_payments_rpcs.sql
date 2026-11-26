@@ -29,6 +29,19 @@ select is(
   (select summary from public.activity_logs where entity_type = 'payments' order by id desc limit 1),
   'Anis reversed ৳10,000 from Bina into the fund (bKash): counted twice', 'and says why');
 
+-- Bina rejects that reversal by mistake: the deposit can still be reversed.
+select tests.as('bina@one.test');
+select lives_ok(format($$select public.decide_payment(%L, false, 'oops')$$, :'rev'),
+  'Bina rejects the reversal');
+select public.reverse_payment(:'dep', 'counted twice') as rev2 \gset
+select is(
+  (select kind::text || ' ' || status::text from public.payments where id = :'rev2'),
+  'fund_payout confirmed',
+  'after a rejected reversal she can reverse it again, and her own undo needs no confirming');
+select throws_ok(format($$select public.reverse_payment(%L, 'again')$$, :'dep'),
+  '23505', null, 'but only one live reversal per payment');
+select tests.as('anis@one.test');
+
 select lives_ok(
   format($$select public.set_deposit_targets(%L, '2026-11-01', jsonb_build_array(
     jsonb_build_object('member_id', %L::uuid, 'amount', 1200000),

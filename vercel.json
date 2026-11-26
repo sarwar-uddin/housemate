@@ -6,7 +6,5 @@
       "schedule": "0 3 * * *"
     }
   ],
-  "regions": [
-    "sin1"
-  ]
+  "regions": ["sin1"]
 }

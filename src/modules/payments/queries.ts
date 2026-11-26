@@ -35,13 +35,15 @@ export async function getPayments(
     .order("paid_on", { ascending: false })
     .order("created_at", { ascending: false });
   if (error) throw error;
-  // which payments have been reversed (the reversal may be in any month)
+  // which payments have been reversed (the reversal may be in any month). A
+  // rejected reversal doesn't count: the payment can be reversed again.
   const ids = data.map((p) => p.id);
   const reversals = ids.length
     ? await supabase
         .from("payments")
         .select("reversal_of_id")
         .in("reversal_of_id", ids)
+        .neq("status", "rejected")
     : { data: [], error: null };
   if (reversals.error) throw reversals.error;
   const reversed = new Set((reversals.data ?? []).map((r) => r.reversal_of_id));

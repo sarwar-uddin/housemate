@@ -62,7 +62,9 @@ split that month by hand.
 - **How to settle up** tells each person exactly what to do. **Record it**
   fills the payment in for you.
 - A confirmed payment can't be edited. If it was wrong, **Undo with a
-  reversal** sends the same amount back the other way.
+  reversal** sends the same amount back the other way. If you're the one
+  getting the money back, it counts straight away; otherwise the receiver
+  confirms it. If a reversal gets rejected, the payment can be reversed again.
 
 ## End of the month (admin)
 
