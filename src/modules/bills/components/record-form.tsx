@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { type BillRule, billShares } from "@/domain/bills";
 import { monthLabel } from "@/domain/dates";
 import { formatTaka, parseTaka } from "@/domain/money";
+import { guardCall } from "@/lib/safe-action";
 import type { Resident } from "@/modules/expenses/queries";
 import { recordBill } from "../actions";
 
@@ -59,15 +60,19 @@ export function RecordBillForm({
     e.preventDefault();
     setError(undefined);
     start(async () => {
-      const result = await recordBill({
-        householdId,
-        billId: bill.id,
-        amount,
-        paidOn,
-        forMonth,
-        payer,
-        reference,
-      });
+      const result = await guardCall(
+        () =>
+          recordBill({
+            householdId,
+            billId: bill.id,
+            amount,
+            paidOn,
+            forMonth,
+            payer,
+            reference,
+          }),
+        `${bill.name} recorded`,
+      );
       if (!result.ok) setError(result.error);
       else router.push("/expenses/bills");
     });

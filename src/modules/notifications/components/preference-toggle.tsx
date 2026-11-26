@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { guardCall } from "@/lib/safe-action";
 import { setPreference } from "../actions";
 import type { NotificationType } from "../types";
 
@@ -26,7 +27,9 @@ export function PreferenceToggle({
           const next = e.target.checked;
           setOn(next);
           start(async () => {
-            const result = await setPreference({ type, inApp: next });
+            const result = await guardCall(() =>
+              setPreference({ type, inApp: next }),
+            );
             if (!result.ok) setOn(!next);
           });
         }}

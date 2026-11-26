@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FormMessage, Loading, Page } from "@/components/page";
 import { SignOutButton } from "@/components/sign-out-button";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { acceptInvitation } from "@/modules/households/actions";
 import { CreateHouseholdForm } from "@/modules/households/components/create-household-form";
 import { getMembership, getWelcomeState } from "@/modules/households/queries";
@@ -40,7 +40,7 @@ async function Welcome({
             {inv.invited_by} invited you to{" "}
             <strong>{inv.household_name}</strong> as {inv.invited_as}.
           </p>
-          <Button type="submit">Join {inv.household_name}</Button>
+          <SubmitButton busy="Joining…">{`Join ${inv.household_name}`}</SubmitButton>
         </form>
       ))}
       {canCreate && <CreateHouseholdForm />}

@@ -1,12 +1,12 @@
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { signOut } from "@/modules/auth/actions";
 
 export function SignOutButton() {
   return (
     <form action={signOut}>
-      <Button type="submit" variant="ghost" className="w-full">
+      <SubmitButton variant="ghost" className="w-full" busy="Signing out…">
         Sign out
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

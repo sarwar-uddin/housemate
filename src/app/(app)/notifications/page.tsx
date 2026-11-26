@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Loading, Page } from "@/components/page";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { dhakaDateTime } from "@/domain/dates";
 import { cn } from "@/lib/utils";
 import { requireMembership } from "@/modules/households/queries";
@@ -80,9 +80,9 @@ async function Notifications() {
       )}
       {unread > 0 && (
         <form action={markAllRead}>
-          <Button type="submit" variant="outline" className="w-full">
+          <SubmitButton variant="outline" className="w-full" busy="Marking…">
             Mark all as read
-          </Button>
+          </SubmitButton>
         </form>
       )}
 

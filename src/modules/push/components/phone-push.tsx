@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
+import { failureMessage } from "@/lib/safe-action";
 import {
   removePushSubscription,
   savePushSubscription,
@@ -92,23 +93,31 @@ export function PhonePush({ publicKey }: { publicKey: string | null }) {
   const turnOff = () =>
     start(async () => {
       setMessage({});
-      const registration = await navigator.serviceWorker.getRegistration();
-      const sub = await registration?.pushManager.getSubscription();
-      if (sub) {
-        await removePushSubscription(sub.endpoint);
-        await sub.unsubscribe();
+      try {
+        const registration = await navigator.serviceWorker.getRegistration();
+        const sub = await registration?.pushManager.getSubscription();
+        if (sub) {
+          await removePushSubscription(sub.endpoint);
+          await sub.unsubscribe();
+        }
+        setEndpoint(null);
+        setState("off");
+      } catch (error) {
+        setMessage({ error: failureMessage(error) });
       }
-      setEndpoint(null);
-      setState("off");
     });
 
   const test = () =>
     start(async () => {
       if (!endpoint) return;
-      const result = await sendTestPush(endpoint);
-      setMessage(
-        result.ok ? { message: result.message } : { error: result.message },
-      );
+      try {
+        const result = await sendTestPush(endpoint);
+        setMessage(
+          result.ok ? { message: result.message } : { error: result.message },
+        );
+      } catch (error) {
+        setMessage({ error: failureMessage(error) });
+      }
     });
 
   return (

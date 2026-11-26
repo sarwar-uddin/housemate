@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { guardCall } from "@/lib/safe-action";
 import {
   fillMissingMeals,
   finalizeMonth,
@@ -21,7 +22,7 @@ function useAction() {
   ) => {
     setError(undefined);
     start(async () => {
-      const result = await fn();
+      const result = await guardCall(fn, "Done");
       if (!result.ok) setError(result.error);
       else router.refresh();
     });
@@ -49,7 +50,7 @@ export function ReviewButton({
         disabled={pending}
         onClick={() => run(() => setReview(householdId, month, review))}
       >
-        {label}
+        {pending ? "Working…" : label}
       </Button>
       <FormMessage error={error} />
     </div>
@@ -179,7 +180,7 @@ export function ReopenForm({
         required
       />
       <Button type="submit" variant="destructive" disabled={pending}>
-        Reopen
+        {pending ? "Reopening…" : "Reopen"}
       </Button>
       <FormMessage error={error} />
     </form>

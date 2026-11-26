@@ -3,8 +3,13 @@
 import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
+import { guardForm } from "@/lib/safe-action";
 import { type FormState, removeMember, setManager, setRole } from "../actions";
 import type { HouseholdMember } from "../queries";
+
+const roleGuarded = guardForm<FormState>(setRole, "Role changed");
+const managerGuarded = guardForm<FormState>(setManager, "Manager changed");
+const removeGuarded = guardForm<FormState>(removeMember, "Removed");
 
 export function MemberActions({
   member,
@@ -18,15 +23,15 @@ export function MemberActions({
   const [roleState, roleAction, rolePending] = useActionState<
     FormState,
     FormData
-  >(setRole, {});
+  >(roleGuarded, {});
   const [managerState, managerAction, managerPending] = useActionState<
     FormState,
     FormData
-  >(setManager, {});
+  >(managerGuarded, {});
   const [removeState, removeAction, removePending] = useActionState<
     FormState,
     FormData
-  >(removeMember, {});
+  >(removeGuarded, {});
   const [confirmRemove, setConfirmRemove] = useState(false);
   const error = roleState.error ?? managerState.error ?? removeState.error;
 
@@ -46,7 +51,11 @@ export function MemberActions({
             size="sm"
             disabled={rolePending}
           >
-            {member.role === "admin" ? "Remove admin" : "Make admin"}
+            {rolePending
+              ? "Saving…"
+              : member.role === "admin"
+                ? "Remove admin"
+                : "Make admin"}
           </Button>
         </form>
         {!member.isManager && (
@@ -59,7 +68,7 @@ export function MemberActions({
               size="sm"
               disabled={managerPending}
             >
-              Make Manager
+              {managerPending ? "Saving…" : "Make Manager"}
             </Button>
           </form>
         )}
@@ -73,7 +82,9 @@ export function MemberActions({
                 size="sm"
                 disabled={removePending}
               >
-                Tap again to remove {member.displayName}
+                {removePending
+                  ? "Removing…"
+                  : `Tap again to remove ${member.displayName}`}
               </Button>
             ) : (
               <Button

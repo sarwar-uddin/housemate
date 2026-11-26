@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatTaka, parseTaka } from "@/domain/money";
+import { guardCall } from "@/lib/safe-action";
 import type { Resident } from "@/modules/expenses/queries";
 import { resplitBill } from "../actions";
 
@@ -36,7 +37,10 @@ export function ResplitForm({
         e.preventDefault();
         setError(undefined);
         start(async () => {
-          const result = await resplitBill({ expenseId, amounts });
+          const result = await guardCall(
+            () => resplitBill({ expenseId, amounts }),
+            "Split saved",
+          );
           if (!result.ok) setError(result.error);
           else router.refresh();
         });

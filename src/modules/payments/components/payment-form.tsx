@@ -6,6 +6,7 @@ import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guardCall } from "@/lib/safe-action";
 import { recordPayment } from "../actions";
 import { METHOD_LABEL } from "../labels";
 
@@ -91,17 +92,21 @@ export function PaymentForm({
             ? (["settlement", me, person] as const)
             : (["settlement", person, me] as const);
     start(async () => {
-      const result = await recordPayment({
-        householdId,
-        kind: dbKind,
-        from,
-        to,
-        amount,
-        paidOn,
-        method,
-        reference,
-        description,
-      });
+      const result = await guardCall(
+        () =>
+          recordPayment({
+            householdId,
+            kind: dbKind,
+            from,
+            to,
+            amount,
+            paidOn,
+            method,
+            reference,
+            description,
+          }),
+        "Payment recorded",
+      );
       if (!result.ok) setError(result.error);
       else router.push("/money/payments");
     });

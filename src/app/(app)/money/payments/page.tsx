@@ -20,7 +20,10 @@ import {
 import {
   decidedBy,
   METHOD_LABEL,
+  paymentNote,
   paymentSentence,
+  undoConfirmer,
+  undoCountsAtOnce,
 } from "@/modules/payments/labels";
 import { getPayments } from "@/modules/payments/queries";
 
@@ -120,7 +123,8 @@ async function Payments({
                   <p className="text-sm text-muted-foreground">
                     {dayLabel(p.paidOn)} · {METHOD_LABEL[p.method]}
                     {p.reference && ` · ${p.reference}`}
-                    {p.description && ` · ${p.description}`}
+                    {paymentNote(p.description) &&
+                      ` · ${paymentNote(p.description)}`}
                   </p>
                 </div>
                 <DecideForm paymentId={p.id} />
@@ -182,15 +186,26 @@ async function Payments({
                   <p className="text-sm text-muted-foreground">
                     {dayLabel(p.paidOn)} · {METHOD_LABEL[p.method]}
                     {p.reference && ` · ${p.reference}`}
-                    {p.description && ` · ${p.description}`}
+                    {paymentNote(p.description) &&
+                      ` · ${paymentNote(p.description)}`}
                     {p.status === "pending" &&
                       ` · waiting for ${decidedBy(p, names, form.managerName)}`}
                     {p.status === "rejected" &&
                       p.rejectionReason &&
                       ` · rejected: ${p.rejectionReason}`}
-                    {p.reversed && " · reversed"}
+                    {p.undo === "confirmed" && " · undone"}
+                    {p.undo === "pending" && " · undo waiting to be confirmed"}
                   </p>
-                  {canReverse && <ReverseForm paymentId={p.id} />}
+                  {canReverse && (
+                    <ReverseForm
+                      paymentId={p.id}
+                      countsAtOnce={undoCountsAtOnce(p, {
+                        memberId: me.memberId,
+                        canRunFund: canDecideDeposits,
+                      })}
+                      confirmer={undoConfirmer(p, names, form.managerName)}
+                    />
+                  )}
                 </li>
               );
             })}

@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { InstallButton } from "@/components/install-button";
 import { Loading, Page } from "@/components/page";
 import { SignOutButton } from "@/components/sign-out-button";
+import { SubmitButton } from "@/components/submit-button";
 import { ThemeControl } from "@/components/theme-control";
-import { Button } from "@/components/ui/button";
 import { revokeInvitation } from "@/modules/households/actions";
 import { InviteForm } from "@/modules/households/components/invite-form";
 import { MemberActions } from "@/modules/households/components/member-actions";
@@ -93,9 +93,9 @@ async function House() {
                 </div>
                 <form action={revokeInvitation}>
                   <input type="hidden" name="invitationId" value={inv.id} />
-                  <Button type="submit" variant="ghost" size="sm">
+                  <SubmitButton variant="ghost" size="sm" busy="Cancelling…">
                     Cancel
-                  </Button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}

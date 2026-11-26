@@ -5,13 +5,13 @@ import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guardForm } from "@/lib/safe-action";
 import { createHousehold, type FormState } from "../actions";
 
+const create = guardForm<FormState>(createHousehold);
+
 export function CreateHouseholdForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    createHousehold,
-    {},
-  );
+  const [state, action, pending] = useActionState(create, {});
   return (
     <form action={action} className="flex flex-col gap-4 rounded-xl border p-4">
       <h2 className="font-medium">Set up your household</h2>

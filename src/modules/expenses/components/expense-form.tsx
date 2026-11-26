@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatTaka, parseTaka } from "@/domain/money";
+import { guardCall } from "@/lib/safe-action";
 import { cn } from "@/lib/utils";
 import { createExpense, updateExpense } from "../actions";
 import type { Category, Resident } from "../queries";
@@ -137,9 +138,13 @@ export function ExpenseForm({
       shoppingItemIds,
     };
     startTransition(async () => {
-      const result = expenseId
-        ? await updateExpense(expenseId, payload)
-        : await createExpense(payload);
+      const result = await guardCall(
+        () =>
+          expenseId
+            ? updateExpense(expenseId, payload)
+            : createExpense(payload),
+        expenseId ? "Changes saved" : "Expense saved",
+      );
       if (!result.ok) {
         setError(result.error);
         return;

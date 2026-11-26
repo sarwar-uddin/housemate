@@ -5,14 +5,14 @@ import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guardForm } from "@/lib/safe-action";
 import { type VoidState, voidExpense } from "../actions";
+
+const voidGuarded = guardForm<VoidState>(voidExpense, "Expense voided");
 
 export function VoidForm({ expenseId }: { expenseId: string }) {
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState<VoidState, FormData>(
-    voidExpense,
-    {},
-  );
+  const [state, action, pending] = useActionState(voidGuarded, {});
   if (!open) {
     return (
       <Button
@@ -42,7 +42,6 @@ export function VoidForm({ expenseId }: { expenseId: string }) {
           name="reason"
           placeholder="e.g. entered twice"
           maxLength={200}
-          required
         />
       </div>
       <FormMessage error={state.error} />

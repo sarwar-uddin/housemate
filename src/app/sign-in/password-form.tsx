@@ -5,13 +5,13 @@ import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guardForm } from "@/lib/safe-action";
 import { type AuthState, passwordAuth } from "@/modules/auth/actions";
 
+const auth = guardForm<AuthState>(passwordAuth);
+
 export function PasswordForm() {
-  const [state, action, pending] = useActionState<AuthState, FormData>(
-    passwordAuth,
-    {},
-  );
+  const [state, action, pending] = useActionState(auth, {});
   return (
     <form action={action} className="flex flex-col gap-4 rounded-xl border p-4">
       <p className="text-sm text-muted-foreground">
@@ -47,7 +47,7 @@ export function PasswordForm() {
           disabled={pending}
           className="flex-1"
         >
-          Sign in
+          {pending ? "Working…" : "Sign in"}
         </Button>
         <Button
           type="submit"

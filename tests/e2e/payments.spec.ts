@@ -87,18 +87,15 @@ test.describe
       await expect(balance(bina)).toContainText("You're owed ৳9,000");
     });
 
-    test("a confirmed payment is undone by a reversal, which the recipient confirms", async () => {
+    test("the Manager undoes a confirmed deposit; it counts once the resident confirms", async () => {
       await manager.goto("/money/payments");
       const deposit = manager.getByRole("listitem", {
         name: "Bina put ৳9,000 into the fund",
       });
-      await deposit
-        .getByRole("button", { name: "Undo with a reversal" })
-        .click();
-      await deposit.getByLabel("Why reverse it?").fill("Bina's bKash bounced");
-      await deposit
-        .getByRole("button", { name: "Record the reversal" })
-        .click();
+      await deposit.getByRole("button", { name: "Undo this payment" }).click();
+      await expect(deposit).toContainText("It counts once Bina confirms it.");
+      await deposit.getByLabel("Why undo it?").fill("Bina's bKash bounced");
+      await deposit.getByRole("button", { name: "Undo it" }).click();
       await expect(
         manager.getByRole("listitem", { name: "The fund paid Bina ৳9,000" }),
       ).toContainText("waiting for Bina");

@@ -99,7 +99,7 @@ export async function reversePayment(
   const id = z.uuid().safeParse(formData.get("paymentId"));
   const reason = String(formData.get("reason") ?? "").trim();
   if (!id.success) return { error: "Invalid payment." };
-  if (!reason) return { error: "Please say why it is being reversed." };
+  if (!reason) return { error: "Please say why you're undoing it." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("reverse_payment", {
     p_payment_id: id.data,
@@ -107,7 +107,7 @@ export async function reversePayment(
   });
   if (error) {
     if (error.code === "23505")
-      return { error: "This payment has already been reversed." };
+      return { error: "This payment has already been undone." };
     return { error: friendlyError(error) };
   }
   refresh();

@@ -7,6 +7,7 @@ import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guardCall } from "@/lib/safe-action";
 import { addItem, assignItem, markBought, removeItem } from "../actions";
 import type { ShoppingItem } from "../queries";
 
@@ -33,7 +34,7 @@ export function ShoppingList({
   ) =>
     start(async () => {
       setError(undefined);
-      const result = await fn();
+      const result = await guardCall(fn);
       if (!result.ok) setError(result.error);
       else {
         after?.();
@@ -95,8 +96,8 @@ export function ShoppingList({
             ))}
           </select>
         </div>
-        <Button type="submit" disabled={pending}>
-          Add to the list
+        <Button type="submit" disabled={pending} aria-busy={pending}>
+          {pending ? "Adding…" : "Add to the list"}
         </Button>
       </form>
 

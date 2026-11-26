@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { monthLabel } from "@/domain/dates";
+import { guardCall } from "@/lib/safe-action";
 import { cn } from "@/lib/utils";
 import type { Category, Resident } from "@/modules/expenses/queries";
 import { saveBill } from "../actions";
@@ -56,7 +57,10 @@ export function BillForm({
     e.preventDefault();
     setError(undefined);
     start(async () => {
-      const result = await saveBill({ ...v, householdId, effectiveFrom });
+      const result = await guardCall(
+        () => saveBill({ ...v, householdId, effectiveFrom }),
+        "Bill saved",
+      );
       if (!result.ok) setError(result.error);
       else router.push("/expenses/bills");
     });

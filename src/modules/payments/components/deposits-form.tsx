@@ -6,6 +6,7 @@ import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guardCall } from "@/lib/safe-action";
 import { setDeposits } from "../actions";
 
 export function DepositsForm({
@@ -30,7 +31,10 @@ export function DepositsForm({
         e.preventDefault();
         setError(undefined);
         start(async () => {
-          const result = await setDeposits({ householdId, month, amounts });
+          const result = await guardCall(
+            () => setDeposits({ householdId, month, amounts }),
+            "Deposits saved",
+          );
           if (!result.ok) setError(result.error);
           else router.push("/money");
         });

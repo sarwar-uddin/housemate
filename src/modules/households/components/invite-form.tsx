@@ -5,13 +5,13 @@ import { FormMessage } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guardForm } from "@/lib/safe-action";
 import { type FormState, inviteMember } from "../actions";
 
+const invite = guardForm<FormState>(inviteMember, (_f, s) => s.message);
+
 export function InviteForm({ householdId }: { householdId: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    inviteMember,
-    {},
-  );
+  const [state, action, pending] = useActionState(invite, {});
   return (
     <form
       action={action}

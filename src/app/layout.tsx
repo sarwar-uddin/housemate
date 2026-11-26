@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppRuntime } from "@/components/app-runtime";
+import { Toaster } from "@/components/toast";
 import { themeScript } from "@/modules/theme/theme";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
+        <Toaster />
         <AppRuntime />
       </body>
     </html>

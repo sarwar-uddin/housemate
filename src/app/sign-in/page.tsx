@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { FormMessage, Page } from "@/components/page";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { env } from "@/lib/env";
 import { googleSignIn } from "@/modules/auth/actions";
 import { PasswordForm } from "./password-form";
@@ -17,9 +17,9 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
       </Suspense>
       {env.googleAuth && (
         <form action={googleSignIn}>
-          <Button type="submit" size="lg" className="w-full">
+          <SubmitButton size="lg" className="w-full" busy="Opening Google…">
             Continue with Google
-          </Button>
+          </SubmitButton>
         </form>
       )}
       {env.testPasswordAuth && <PasswordForm />}

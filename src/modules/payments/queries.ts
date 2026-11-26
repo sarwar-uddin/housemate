@@ -16,6 +16,8 @@ export type PaymentRow = {
   rejectionReason: string | null;
   reversalOf: string | null;
   reversed: boolean;
+  /** "confirmed" once the payback counts; "pending" while it waits. */
+  undo: "pending" | "confirmed" | null;
   createdBy: string;
 };
 
@@ -41,12 +43,14 @@ export async function getPayments(
   const reversals = ids.length
     ? await supabase
         .from("payments")
-        .select("reversal_of_id")
+        .select("reversal_of_id, status")
         .in("reversal_of_id", ids)
         .neq("status", "rejected")
     : { data: [], error: null };
   if (reversals.error) throw reversals.error;
-  const reversed = new Set((reversals.data ?? []).map((r) => r.reversal_of_id));
+  const undo = new Map(
+    (reversals.data ?? []).map((r) => [r.reversal_of_id, r.status]),
+  );
   return data.map((p) => ({
     id: p.id,
     kind: p.kind,
@@ -60,7 +64,8 @@ export async function getPayments(
     status: p.status,
     rejectionReason: p.rejection_reason,
     reversalOf: p.reversal_of_id,
-    reversed: reversed.has(p.id),
+    reversed: undo.has(p.id),
+    undo: (undo.get(p.id) as "pending" | "confirmed" | undefined) ?? null,
     createdBy: p.created_by,
   }));
 }
