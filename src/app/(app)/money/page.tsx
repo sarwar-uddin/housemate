@@ -17,8 +17,8 @@ import {
 } from "@/modules/accounting/explain";
 import { loadMonth, type RecordDetail } from "@/modules/accounting/queries";
 import { requireMembership } from "@/modules/households/queries";
-import { paymentNote } from "@/modules/payments/labels";
 import { SpendingCard } from "@/modules/insights/components/spending-card";
+import { paymentNote } from "@/modules/payments/labels";
 import {
   getDepositTargets,
   getPayments,
