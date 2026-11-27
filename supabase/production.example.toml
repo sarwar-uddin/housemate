@@ -1,0 +1,36 @@
+# ── Production (copy to production.toml and fill in) ──────────────────────────
+# Only these overrides differ from the local settings above.
+[remotes.production]
+project_id = "<your-project-ref>"
+
+[remotes.production.auth]
+site_url = "https://<your-app>.vercel.app"
+additional_redirect_urls = ["https://<your-app>.vercel.app/auth/callback"]
+
+# Google only in production: no email/password accounts at all.
+[remotes.production.auth.email]
+enabled = false
+# keep Supabase's production defaults (not the local development values above)
+enable_confirmations = true
+otp_length = 8
+max_frequency = "1m0s"
+
+[remotes.production.auth.sms]
+enable_confirmations = true
+
+[remotes.production.auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[remotes.production.db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[remotes.production.storage.vector]
+enabled = false
+
+# Google sign-in. The client ID is public; the secret was entered in the
+# Supabase dashboard and is deliberately not in this file.
+[remotes.production.auth.external.google]
+enabled = true
+client_id = "<your-google-client-id>.apps.googleusercontent.com"

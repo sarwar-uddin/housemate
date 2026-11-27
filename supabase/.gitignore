@@ -6,3 +6,6 @@
 .env.keys
 .env.local
 .env.*.local
+
+# Production overrides with instance-specific values (see production.example.toml)
+production.toml

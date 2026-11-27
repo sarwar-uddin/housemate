@@ -1,15 +1,45 @@
 # Housemate
 
-A private, mobile-first PWA for a shared household: recurring bills, prepaid
-electricity, groceries split by daily meal counts, contributions, settlements
-and monthly carry-forward of unpaid balances. Currency BDT, timezone
-Asia/Dhaka.
+A mobile-first PWA for a shared household's money: recurring bills, prepaid
+electricity, groceries split by daily meal counts, deposits into a shared fund,
+settlements, and monthly carry-forward of unpaid balances. Currency BDT,
+timezone Asia/Dhaka.
 
-Status: **built and tested locally; ready to deploy.** Everything in the
-MVP works end to end on a local Supabase: invite-only sign-in, meals, expenses,
-bills, deposits and payments, live balances, month end, notifications (in-app
-and phone), the to-buy list. Deployment needs accounts: see
+## About
+
+In a lot of shared flats, the household's money lives in a notebook and a
+WhatsApp group: who ate how many meals, who paid the electricity, who owes whom.
+It works until someone disputes a number. Housemate replaces that with numbers
+everyone can see, check and trust.
+
+It's in daily use by a real household (the instance itself is private and
+invite-only). What makes it work:
+
+- **A real accounting model.** Every taka is an obligation, a payment or a
+  settlement, and every month must balance to zero. The rules are written down
+  in [docs/02-accounting-model.md](docs/02-accounting-model.md) before any code,
+  with worked examples that double as unit tests.
+- **Nothing is silently edited.** Mistakes are reversed, not overwritten: the
+  original and its undo both stay visible, and every change is in the activity
+  log.
+- **Months close properly.** Review, finalize, carry unpaid balances forward,
+  and reopen only the latest month.
+- **Rules live in the database.** Row-level security keeps households apart,
+  sign-up is invite-only through an auth hook, and money changes go through
+  Postgres functions. All of it is covered by pgTAP tests.
+- **Built for people who aren't technical.** Plain-language balances ("Bina
+  owes ৳360"), quick meal logging, phone notifications, and an installable
+  Android app.
+
+Status: **in daily use.** The MVP works end to end: invite-only Google sign-in,
+meals, expenses, bills, deposits and payments, live balances, month end,
+notifications (in-app and phone) and the to-buy list. To run your own, see
 [docs/08-deployment.md](docs/08-deployment.md).
+
+## Stack
+
+Next.js 16 · TypeScript · Supabase (PostgreSQL, Auth, row-level security) ·
+pgTAP · Vitest · Playwright · Biome · PWA + Android TWA · Vercel
 
 ## Develop
 
@@ -48,3 +78,13 @@ address in a private window. Email + password sign-in only exists while
 6. [Open questions](docs/06-open-questions.md): decisions made and defaults in force
 7. [How to use it](docs/07-how-to.md): a plain guide for residents
 8. [Going live](docs/08-deployment.md): the deployment checklist
+
+## License
+
+Copyright © 2026 Sarwar Uddin
+
+Housemate is free software: you can redistribute it and/or modify it under the
+terms of the [GNU Affero General Public License](LICENSE) as published by the
+Free Software Foundation, either version 3 of the License, or (at your option)
+any later version. If you run a modified version on a server, the AGPL requires
+you to offer its source code to the users who interact with it.

@@ -28,7 +28,7 @@
 | Q-15 | Approval of expenses                            | Not needed; the activity log is enough.                               |
 | Q-16 | Overpayment                                     | Carries forward as credit (the cash stays in the fund).               |
 | Q-17 | Balances from before the app                    | Admin enters starting balances once.                                  |
-| Q-18 | Hosting                                         | Vercel + Supabase free tiers, private GitHub repo.                    |
+| Q-18 | Hosting                                         | Vercel + Supabase free tiers. Code public; the instance is private.   |
 
 ## Still open
 

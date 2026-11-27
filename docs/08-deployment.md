@@ -7,7 +7,7 @@ accounts in your name and choices only you can make, so they're done together.
 
 | Thing                                                        | Why                                          | Cost                         |
 | ------------------------------------------------------------ | -------------------------------------------- | ---------------------------- |
-| A **private GitHub repo**                                    | the code, and where Vercel deploys from      | free                         |
+| A **GitHub repo** (your fork)                                | the code                                     | free                         |
 | A **Supabase** project (region: Singapore, closest to Dhaka) | database, logins                             | free tier                    |
 | A **Vercel** account                                         | runs the app, and the daily 9:00 job         | Hobby (free, non-commercial) |
 | A **Google Cloud** OAuth client                              | "Continue with Google"                       | free                         |
@@ -15,7 +15,11 @@ accounts in your name and choices only you can make, so they're done together.
 
 ## Steps
 
-1. **GitHub**: create the private repo and push (`main`).
+1. **GitHub**: fork or clone this repo. Instance-specific production settings
+   (project ref, site URL, Google client ID) never go in git: copy
+   `supabase/production.example.toml` to `supabase/production.toml` (untracked)
+   and fill it in. Use `pnpm supabase:prod config diff` / `config push` to
+   compare or apply them; it merges that file into the base config.
 2. **Supabase**
    1. Create the project; note the project ref, URL, publishable key, secret key
       and the database password.
