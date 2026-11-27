@@ -5,6 +5,15 @@ electricity, groceries split by daily meal counts, deposits into a shared fund,
 settlements, and monthly carry-forward of unpaid balances. Currency BDT,
 timezone Asia/Dhaka.
 
+<p align="center">
+  <img src="docs/screenshots/home.webp" width="19%" alt="Home: what you owe so far this month, deposit status and what needs doing">
+  <img src="docs/screenshots/money.webp" width="19%" alt="Money: every line of your share, from rent to meals at the month's cost per meal">
+  <img src="docs/screenshots/meals.webp" width="19%" alt="Meals: today's meals and guests for each resident">
+  <img src="docs/screenshots/month.webp" width="19%" alt="Meals by month: a calendar of the household's daily meal counts">
+  <img src="docs/screenshots/money-dark.webp" width="19%" alt="Money in dark mode">
+</p>
+<p align="center"><sub>A fictional household on local demo data. The real instance is private.</sub></p>
+
 ## About
 
 In a lot of shared flats, the household's money lives in a notebook and a
@@ -12,8 +21,7 @@ WhatsApp group: who ate how many meals, who paid the electricity, who owes whom.
 It works until someone disputes a number. Housemate replaces that with numbers
 everyone can see, check and trust.
 
-It's in daily use by a real household (the instance itself is private and
-invite-only). What makes it work:
+What makes it work:
 
 - **A real accounting model.** Every taka is an obligation, a payment or a
   settlement, and every month must balance to zero. The rules are written down
@@ -31,7 +39,7 @@ invite-only). What makes it work:
   owes ৳360"), quick meal logging, phone notifications, and an installable
   Android app.
 
-Status: **in daily use.** The MVP works end to end: invite-only Google sign-in,
+Status: **MVP complete.** It works end to end: invite-only Google sign-in,
 meals, expenses, bills, deposits and payments, live balances, month end,
 notifications (in-app and phone) and the to-buy list. To run your own, see
 [docs/08-deployment.md](docs/08-deployment.md).
